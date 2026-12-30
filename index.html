@@ -7,39 +7,48 @@
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
 <style>
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-body{margin:0;font-family:Arial,sans-serif;background:#111;color:#fff;min-height:100vh}
+body{margin:0;font-family:Arial,sans-serif;background:#0f0f12;color:#fff;min-height:100vh}
 button{font-family:inherit;cursor:pointer;border:0}
 #home{padding:18px 16px 92px;max-width:520px;margin:auto}
-.top{display:flex;align-items:center;gap:12px;background:#1d1d1d;border:1px solid #3a2f16;border-radius:18px;padding:14px}
+.top{display:flex;align-items:center;gap:12px;background:#1b1b20;border:1px solid #3a2f16;border-radius:18px;padding:14px}
 .avatar{width:54px;height:54px;border-radius:50%;background:linear-gradient(145deg,#f6d365,#b8860b);display:flex;align-items:center;justify-content:center;font-size:28px}
-.name{font-size:19px;font-weight:bold}
-.rating{color:#f2c94c;margin-top:4px}
+.name{font-size:19px;font-weight:bold}.rating{color:#f2c94c;margin-top:4px}
 .money{margin-left:auto;text-align:right;line-height:1.7;font-weight:bold}
 .logo{text-align:center;margin:34px 0 8px;font-size:42px}
-h1{text-align:center;margin:0;font-size:34px;letter-spacing:1px}
+h1{text-align:center;margin:0;font-size:34px}
 .sub{text-align:center;color:#bbb;margin:8px 0 28px}
 .big{width:100%;padding:19px;border-radius:18px;font-size:22px;font-weight:bold;margin:10px 0}
-.play{background:linear-gradient(145deg,#ffd95e,#d99a16);color:#231a00;box-shadow:0 6px 20px #d99a1644}
-.friend{background:#242424;color:#fff;border:1px solid #444}
+.play{background:linear-gradient(145deg,#ffd95e,#d99a16);color:#231a00}
+.friend{background:#222228;color:#fff;border:1px solid #444}
 .cards{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:18px}
-.card{background:#1d1d1d;border:1px solid #333;border-radius:16px;padding:16px;text-align:center}
-.card b{font-size:21px;color:#f2c94c}
-.card div{color:#aaa;margin-top:5px;font-size:14px}
-.nav{position:fixed;left:0;right:0;bottom:0;background:#191919;border-top:1px solid #333;display:grid;grid-template-columns:repeat(4,1fr);padding:9px 4px calc(9px + env(safe-area-inset-bottom));z-index:5}
+.card{background:#1b1b20;border:1px solid #333;border-radius:16px;padding:16px;text-align:center}
+.card b{font-size:21px;color:#f2c94c}.card div{color:#aaa;margin-top:5px;font-size:14px}
+.nav{position:fixed;left:0;right:0;bottom:0;background:#17171c;border-top:1px solid #333;display:grid;grid-template-columns:repeat(4,1fr);padding:9px 4px calc(9px + env(safe-area-inset-bottom));z-index:5}
 .nav button{background:none;color:#aaa;font-size:13px;line-height:1.5}
 .nav .on{color:#f2c94c;font-weight:bold}
-#game{display:none;padding:14px 12px 24px;max-width:520px;margin:auto}
-.bar{display:flex;align-items:center;gap:10px;margin-bottom:12px}
-.bar button{background:#262626;color:#fff;border-radius:12px;padding:10px 14px;font-size:16px}
-#status{flex:1;text-align:center;font-weight:bold;color:#f2c94c}
-#board{display:grid;grid-template-columns:repeat(8,1fr);grid-template-rows:repeat(8,1fr);width:min(96vw,480px);aspect-ratio:1;margin:auto;border:6px solid #5b3a1e;border-radius:10px;overflow:hidden}
+#game{display:none;padding:12px 10px 20px;max-width:520px;margin:auto}
+.player{display:flex;align-items:center;gap:10px;background:#1b1b20;border:1px solid #2c2c33;border-radius:14px;padding:9px 12px;margin:8px 0}
+.player.turn{border-color:#f2c94c;box-shadow:0 0 0 1px #f2c94c}
+.pava{width:42px;height:42px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:22px;background:#2a2a31}
+.pname{font-weight:bold}.prate{color:#f2c94c;font-size:13px}
+.captured{margin-left:auto;font-size:13px;letter-spacing:-3px;max-width:110px;text-align:right}
+.clock{background:#26262e;border-radius:9px;padding:6px 9px;font-weight:bold;font-variant-numeric:tabular-nums}
+#status{text-align:center;font-weight:bold;color:#f2c94c;min-height:22px;margin:4px 0}
+#board{display:grid;grid-template-columns:repeat(8,1fr);grid-template-rows:repeat(8,1fr);width:min(97vw,480px);aspect-ratio:1;margin:auto;border:5px solid #3d2c1c;border-radius:8px;overflow:hidden}
 .cell{display:flex;align-items:center;justify-content:center;position:relative}
-.light{background:#ecd7b0}.dark{background:#a66a35}
+.light{background:#e8cf9f}.dark{background:#9c6633}
+.coord{position:absolute;font-size:10px;font-weight:bold;opacity:.75}
+.coord.r{top:2px;left:3px}.coord.f{bottom:2px;right:3px}
+.light .coord{color:#9c6633}.dark .coord{color:#e8cf9f}
 .cell.sel{outline:4px solid #ffd95e;outline-offset:-4px}
-.cell.hint:after{content:"";width:28%;height:28%;border-radius:50%;background:#2e9e4f;opacity:.85}
-.piece{width:82%;height:82%;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:24px;box-shadow:0 3px 6px #0008,inset 0 0 0 4px #0002}
-.white{background:radial-gradient(circle at 35% 30%,#fff,#cfcfcf);color:#b8860b}
-.black{background:radial-gradient(circle at 35% 30%,#666,#111);color:#ffd95e}
+.cell.last{box-shadow:inset 0 0 0 100px #ffd95e55}
+.cell.hint:after{content:"";width:30%;height:30%;border-radius:50%;background:#35b558;opacity:.9;box-shadow:0 0 8px #35b558}
+.piece{width:84%;height:84%;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:22px;box-shadow:0 3px 6px #0009,inset 0 -5px 8px #0004,inset 0 4px 6px #fff7;z-index:1}
+.white{background:radial-gradient(circle at 35% 28%,#ffffff,#d9d9d9 60%,#a8a8a8);color:#b8860b}
+.black{background:radial-gradient(circle at 35% 28%,#777,#222 60%,#000);color:#ffd95e}
+.actions{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:12px}
+.actions button{background:#1f1f26;color:#fff;border:1px solid #333;border-radius:14px;padding:12px 4px;font-size:20px}
+.actions span{display:block;font-size:12px;color:#aaa;margin-top:3px}
 #toast{position:fixed;left:50%;bottom:96px;transform:translateX(-50%);background:#333;color:#fff;padding:12px 18px;border-radius:14px;display:none;z-index:9;white-space:nowrap}
 </style>
 </head>
@@ -48,20 +57,15 @@ h1{text-align:center;margin:0;font-size:34px;letter-spacing:1px}
 <div id="home">
   <div class="top">
     <div class="avatar">♟️</div>
-    <div>
-      <div class="name" id="name">Oyuncu</div>
-      <div class="rating">⭐ <span id="rating">1200</span></div>
-    </div>
+    <div><div class="name" id="name">Oyuncu</div>
+    <div class="rating">⭐ <span id="rating">1200</span></div></div>
     <div class="money">🪙 <span id="coins">500</span><br>💎 0</div>
   </div>
-
   <div class="logo">♟️</div>
   <h1>TÜRK DAMASI</h1>
   <div class="sub">Bilgisayara karşı oyna, reytingini yükselt!</div>
-
   <button class="big play" onclick="startGame()">▶ OYNA</button>
   <button class="big friend" onclick="soon()">👥 Arkadaşla Oyna</button>
-
   <div class="cards">
     <div class="card"><b id="wins">0</b><div>Galibiyet</div></div>
     <div class="card"><b id="games">0</b><div>Oynanan Oyun</div></div>
@@ -76,66 +80,89 @@ h1{text-align:center;margin:0;font-size:34px;letter-spacing:1px}
 </div>
 
 <div id="game">
-  <div class="bar">
-    <button onclick="goHome()">←</button>
-    <div id="status">Senin sıran ⚪</div>
-    <button onclick="startGame()">↻</button>
+  <div class="player" id="pBlack">
+    <div class="pava">🤖</div>
+    <div><div class="pname">Bilgisayar ⚫</div><div class="prate">⭐ 1200</div></div>
+    <div class="captured" id="capBlack"></div>
+    <div class="clock" id="clockBlack">05:00</div>
   </div>
+
+  <div id="status">Senin sıran ⚪</div>
   <div id="board"></div>
+
+  <div class="player" id="pWhite">
+    <div class="pava">👤</div>
+    <div><div class="pname" id="name2">Oyuncu ⚪</div><div class="prate">⭐ <span id="rating2">1200</span></div></div>
+    <div class="captured" id="capWhite"></div>
+    <div class="clock" id="clockWhite">05:00</div>
+  </div>
+
+  <div class="actions">
+    <button onclick="goHome()">←<span>Çıkış</span></button>
+    <button onclick="soon()">💬<span>Sohbet</span></button>
+    <button onclick="soon()">🤝<span>Berabere</span></button>
+    <button onclick="resign()">🏳️<span>Teslim</span></button>
+  </div>
 </div>
 
 <div id="toast"></div>
 
 <script>
 const tg=window.Telegram&&Telegram.WebApp;
-if(tg){tg.ready();tg.expand();
-  const u=tg.initDataUnsafe&&tg.initDataUnsafe.user;
-  if(u)document.getElementById('name').textContent=u.first_name||'Oyuncu';
-}
+let myName='Oyuncu';
+if(tg){tg.ready();tg.expand();const u=tg.initDataUnsafe&&tg.initDataUnsafe.user;
+  if(u)myName=u.first_name||myName;}
+document.getElementById('name').textContent=myName;
+document.getElementById('name2').textContent=myName+' ⚪';
+
 let rating=+localStorage.rating||1200,coins=+localStorage.coins||500;
 let wins=+localStorage.wins||0,games=+localStorage.games||0;
+const $=id=>document.getElementById(id);
 function save(){localStorage.rating=rating;localStorage.coins=coins;localStorage.wins=wins;localStorage.games=games;
-  ratingEl.textContent=rating;coinsEl.textContent=coins;winsEl.textContent=wins;gamesEl.textContent=games;}
-const ratingEl=document.getElementById('rating'),coinsEl=document.getElementById('coins');
-const winsEl=document.getElementById('wins'),gamesEl=document.getElementById('games');save();
+  $('rating').textContent=rating;$('rating2').textContent=rating;$('coins').textContent=coins;
+  $('wins').textContent=wins;$('games').textContent=games;}
+save();
 
-function soon(){const t=document.getElementById('toast');t.textContent='Yakında geliyor 🔜';t.style.display='block';
+function soon(){const t=$('toast');t.textContent='Yakında geliyor 🔜';t.style.display='block';
   setTimeout(()=>t.style.display='none',1800);}
-function goHome(){game.style.display='none';home.style.display='block';nav.style.display='grid';}
-const home=document.getElementById('home'),game=document.getElementById('game'),nav=document.getElementById('nav');
-const boardEl=document.getElementById('board'),statusEl=document.getElementById('status');
+function goHome(){clearInterval(timer);$('game').style.display='none';$('home').style.display='block';$('nav').style.display='grid';}
 
-let b,turn,sel,hints,over;
+let b,turn,sel,hints,over,last,timer,timeW,timeB;
 const DIRS=[[-1,0],[1,0],[0,-1],[0,1]];
 const inside=(r,c)=>r>=0&&r<8&&c>=0&&c<8;
 const side=v=>v===1||v===3?1:v?2:0;
 const king=v=>v>2;
 
 function startGame(){
-  home.style.display='none';nav.style.display='none';game.style.display='block';
+  $('home').style.display='none';$('nav').style.display='none';$('game').style.display='block';
   b=Array(64).fill(0);
   for(let r=0;r<8;r++)for(let c=0;c<8;c++){
     if(r===1||r===2)b[r*8+c]=2;
     if(r===5||r===6)b[r*8+c]=1;
   }
-  turn=1;sel=-1;hints=[];over=false;statusEl.textContent='Senin sıran ⚪';draw();
+  turn=1;sel=-1;hints=[];over=false;last=[];
+  timeW=300;timeB=300;clearInterval(timer);
+  timer=setInterval(tick,1000);
+  $('status').textContent='Senin sıran ⚪';draw();
+}
+function fmt(s){return String(s/60|0).padStart(2,'0')+':'+String(s%60).padStart(2,'0');}
+function tick(){if(over)return;
+  if(turn===1)timeW=Math.max(0,timeW-1);else timeB=Math.max(0,timeB-1);
+  $('clockWhite').textContent=fmt(timeW);$('clockBlack').textContent=fmt(timeB);
+  if(!timeW)finish(false,'Süren bitti ⏰');if(!timeB)finish(true,'Bilgisayarın süresi bitti ⏰');
 }
 function capturesFrom(bd,i){
   const v=bd[i],s=side(v),r=i>>3,c=i%8,out=[];
   for(const[dr,dc]of DIRS){
     if(!king(v)){
       const r1=r+dr,c1=c+dc,r2=r+2*dr,c2=c+2*dc;
-      if(inside(r2,c2)&&side(bd[r1*8+c1])===3-s&&!bd[r2*8+c2])
-        out.push({to:r2*8+c2,cap:r1*8+c1});
+      if(inside(r2,c2)&&side(bd[r1*8+c1])===3-s&&!bd[r2*8+c2])out.push({to:r2*8+c2,cap:r1*8+c1});
     }else{
       let r1=r+dr,c1=c+dc,cap=-1;
-      while(inside(r1,c1)){
-        const j=r1*8+c1;
+      while(inside(r1,c1)){const j=r1*8+c1;
         if(!bd[j]){if(cap>=0)out.push({to:j,cap});}
-        else if(side(bd[j])===3-s&&cap<0)cap=j;
-        else break;
-        r1+=dr;c1+=dc;
-      }
+        else if(side(bd[j])===3-s&&cap<0)cap=j;else break;
+        r1+=dr;c1+=dc;}
     }
   }
   return out;
@@ -146,8 +173,7 @@ function sequences(bd,i,path,caps){
   let all=[];
   for(const m of cs){
     const nb=bd.slice();let v=nb[i];nb[i]=0;nb[m.cap]=0;
-    if(v===1&&m.to<8)v=3;if(v===2&&m.to>55)v=4;
-    nb[m.to]=v;
+    if(v===1&&m.to<8)v=3;if(v===2&&m.to>55)v=4;nb[m.to]=v;
     const next=sequences(nb,m.to,[...path,m.to],[...caps,m.cap]);
     all.push(...(next.length?next:[{path:[...path,m.to],caps:[...caps,m.cap]}]));
   }
@@ -160,30 +186,36 @@ function allMoves(s){
   if(caps.length){const m=Math.max(...caps.map(x=>x.caps.length));return caps.filter(x=>x.caps.length===m);}
   const out=[];
   for(let i=0;i<64;i++){
-    if(side(b[i])!==s)continue;
-    const r=i>>3,c=i%8;
+    if(side(b[i])!==s)continue;const r=i>>3,c=i%8;
     for(const[dr,dc]of DIRS){
       if(!king(b[i])&&dr===(s===1?1:-1))continue;
       let r1=r+dr,c1=c+dc;
       while(inside(r1,c1)&&!b[r1*8+c1]){
         out.push({path:[i,r1*8+c1],caps:[]});
-        if(!king(b[i]))break;
-        r1+=dr;c1+=dc;
+        if(!king(b[i]))break;r1+=dr;c1+=dc;
       }
     }
   }
   return out;
 }
 function draw(){
-  boardEl.innerHTML='';
+  const boardEl=$('board');boardEl.innerHTML='';
   for(let i=0;i<64;i++){
     const r=i>>3,c=i%8,d=document.createElement('div');
-    d.className='cell '+(((r+c)%2)?'dark':'light')+(i===sel?' sel':'')+(hints.includes(i)?' hint':'');
+    d.className='cell '+(((r+c)%2)?'dark':'light')+(i===sel?' sel':'')+(last.includes(i)?' last':'')+(hints.includes(i)?' hint':'');
+    if(c===0)d.innerHTML+='<span class="coord r">'+(8-r)+'</span>';
+    if(r===7)d.innerHTML+='<span class="coord f">'+'abcdefgh'[c]+'</span>';
     if(b[i]){const p=document.createElement('div');
       p.className='piece '+(side(b[i])===1?'white':'black');
       p.textContent=king(b[i])?'👑':'';d.appendChild(p);}
     d.onclick=()=>tap(i);boardEl.appendChild(d);
   }
+  const nw=b.filter(v=>side(v)===1).length,nb=b.filter(v=>side(v)===2).length;
+  $('capWhite').textContent='⚫'.repeat(16-nb);
+  $('capBlack').textContent='⚪'.repeat(16-nw);
+  $('pWhite').classList.toggle('turn',turn===1&&!over);
+  $('pBlack').classList.toggle('turn',turn===2&&!over);
+  $('clockWhite').textContent=fmt(timeW);$('clockBlack').textContent=fmt(timeB);
 }
 function tap(i){
   if(over||turn!==1)return;
@@ -195,12 +227,12 @@ function tap(i){
   if(side(b[i])===1){
     const mine=moves.filter(x=>x.path[0]===i);
     if(mine.length){sel=i;hints=[...new Set(mine.map(x=>x.path[1]))];}
-    else{sel=-1;hints=[];statusEl.textContent=moves[0].caps.length?'Taş yemek zorundasın! ⚠️':'Bu taş hareket edemez';}
+    else{sel=-1;hints=[];$('status').textContent=moves[0].caps.length?'Taş yemek zorundasın! ⚠️':'Bu taş hareket edemez';}
   }else{sel=-1;hints=[];}
   draw();
 }
 function doMove(m){
-  let cur=m.path[0];
+  let cur=m.path[0];last=[m.path[0],m.path[m.path.length-1]];
   for(let k=1;k<m.path.length;k++){
     let v=b[cur];b[cur]=0;
     if(m.caps[k-1]!==undefined)b[m.caps[k-1]]=0;
@@ -209,28 +241,32 @@ function doMove(m){
   }
   sel=-1;hints=[];
   const ate=m.caps.length,promoted=king(b[cur]);
-  if(checkEnd())return draw();
   turn=3-turn;
-  statusEl.textContent=turn===2?(ate>1?'Harika! '+ate+' taş yedin 🎉':ate?'Taş yedin! 🎉':promoted?'Dama oldun! 👑':'Bilgisayar düşünüyor...'):'Senin sıran ⚪';
+  if(checkEnd())return draw();
+  $('status').textContent=turn===2?(ate>1?'Harika! '+ate+' taş yedin 🎉':ate?'Taş yedin! 🎉':promoted?'Dama oldun! 👑':'Bilgisayar düşünüyor...'):'Senin sıran ⚪';
   draw();
   if(turn===2)setTimeout(ai,650);
 }
 function ai(){
-  if(over)return;
-  const moves=allMoves(2);
+  if(over)return;const moves=allMoves(2);
   if(!moves.length)return checkEnd();
   moves.sort((x,y)=>y.caps.length-x.caps.length);
   const best=moves.filter(m=>m.caps.length===moves[0].caps.length);
   doMove(best[Math.floor(Math.random()*best.length)]);
 }
+function resign(){if(!over)finish(false,'Teslim oldun 🏳️');}
+function finish(won,text){
+  over=true;clearInterval(timer);games++;
+  if(won){wins++;rating+=12;coins+=50;$('status').textContent=text+' Kazandın! 🏆 +12 ⭐ +50 🪙';}
+  else{rating=Math.max(100,rating-10);$('status').textContent=text+' Kaybettin 😔 -10 ⭐';}
+  save();draw();
+}
 function checkEnd(){
   const w=b.some(v=>side(v)===1),bl=b.some(v=>side(v)===2);
-  const next=allMoves(turn===1?2:1).length;
-  if(w&&bl&&next)return false;
-  over=true;games++;
-  if(!bl||(turn===1&&!next)){wins++;rating+=12;coins+=50;statusEl.textContent='Kazandın! 🏆 +12 ⭐ +50 🪙';}
-  else{rating=Math.max(100,rating-10);statusEl.textContent='Kaybettin 😔 -10 ⭐';}
-  save();return true;
+  if(!bl){finish(true,'');return true;}
+  if(!w){finish(false,'');return true;}
+  if(!allMoves(turn).length){finish(turn===2,'Hamle kalmadı.');return true;}
+  return false;
 }
 </script>
 </body>
