@@ -31,6 +31,12 @@ h1{text-align:center;margin:0;font-size:36px}
 .nav{position:fixed;left:0;right:0;bottom:0;background:#17171c;border-top:1px solid #333;display:grid;grid-template-columns:repeat(4,1fr);padding:9px 4px calc(9px + env(safe-area-inset-bottom));z-index:5}
 .nav button{background:none;color:#aaa;font-size:13px;line-height:1.5}
 .nav .on{color:#f2c94c;font-weight:bold}
+#friendBox{display:none;background:#1e1e25;border:1px solid #f2c94c;border-radius:18px;padding:16px;margin-top:12px;text-align:center}
+#friendBox b{font-size:17px}
+#friendBox .row{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:12px 0}
+#friendBox .row button{background:#2a2a33;color:#fff;border-radius:12px;padding:12px 4px;font-size:14px;font-weight:bold}
+#joinCode{width:60%;padding:13px;border-radius:12px;border:1px solid #444;background:#111;color:#fff;font-size:17px;text-align:center;text-transform:uppercase}
+#joinBtn{padding:13px 18px;border-radius:12px;background:#f2c94c;color:#231a00;font-weight:bold;font-size:16px}
 #game{display:none;padding:12px 10px 20px;max-width:520px;margin:auto}
 .player{display:flex;align-items:center;gap:10px;background:#1b1b20;border:1px solid #2c2c33;border-radius:14px;padding:9px 12px;margin:8px 0}
 .player.turn{border-color:#f2c94c;box-shadow:0 0 0 1px #f2c94c}
@@ -40,6 +46,7 @@ h1{text-align:center;margin:0;font-size:36px}
 .clock{background:#26262e;border-radius:9px;padding:6px 9px;font-weight:bold}
 #modeName{text-align:center;color:#aaa;font-size:14px}
 #status{text-align:center;font-weight:bold;color:#f2c94c;min-height:22px;margin:4px 0}
+#shareBtn{display:none;width:100%;padding:15px;border-radius:14px;background:linear-gradient(145deg,#ffd95e,#d99a16);color:#231a00;font-size:18px;font-weight:bold;margin:8px 0}
 #board{display:grid;width:min(97vw,480px);aspect-ratio:1;margin:auto;border:6px solid #c9a876;border-radius:6px;overflow:hidden}
 .cell{display:flex;align-items:center;justify-content:center;position:relative}
 .light{background:#ecd7b0}.dark{background:#a97c50}
@@ -71,20 +78,22 @@ h1{text-align:center;margin:0;font-size:36px}
   <h1>DAMA</h1>
   <div class="sub">Hangisini oynamak istersin? Seç:</div>
   <div class="modes">
-    <button class="mode" onclick="startGame('turk')">
-      <span class="ic">🇹🇷</span><b>Türk Daması</b>
-      <small>8x8 tahta<br>16 taş, düz gider</small>
-    </button>
-    <button class="mode" onclick="startGame('asia')">
-      <span class="ic">🌏</span><b>Asya Daması</b>
-      <small>8x8 tahta<br>12 taş, çapraz gider</small>
-    </button>
-    <button class="mode wide" onclick="startGame('intl')">
-      <span class="ic">🌍</span><b>Uluslararası Dama</b>
-      <small>10x10 tahta, 20 taş. Dünyada en çok oynanan</small>
-    </button>
+    <button class="mode" onclick="startGame('turk')"><span class="ic">🇹🇷</span><b>Türk Daması</b><small>8x8 tahta<br>16 taş, düz gider</small></button>
+    <button class="mode" onclick="startGame('asia')"><span class="ic">🌏</span><b>Asya Daması</b><small>8x8 tahta<br>12 taş, çapraz gider</small></button>
+    <button class="mode wide" onclick="startGame('intl')"><span class="ic">🌍</span><b>Uluslararası Dama</b><small>10x10 tahta, 20 taş. Dünyada en çok oynanan</small></button>
   </div>
-  <button class="friend" onclick="soon()">👥 Arkadaşla Oyna</button>
+  <button class="friend" onclick="toggleFriend()">👥 Arkadaşla Oyna</button>
+  <div id="friendBox">
+    <b>Arkadaşınla hangi dama?</b>
+    <div class="row">
+      <button onclick="createRoom('turk')">🇹🇷<br>Türk</button>
+      <button onclick="createRoom('asia')">🌏<br>Asya</button>
+      <button onclick="createRoom('intl')">🌍<br>Uluslararası</button>
+    </div>
+    <div style="color:#aaa;margin:10px 0">veya arkadaşının kodunu yaz:</div>
+    <input id="joinCode" placeholder="KOD" maxlength="6">
+    <button id="joinBtn" onclick="joinByCode()">Katıl</button>
+  </div>
   <div class="cards">
     <div class="card"><b id="wins">0</b><div>Galibiyet</div></div>
     <div class="card"><b id="games">0</b><div>Oynanan Oyun</div></div>
@@ -99,20 +108,21 @@ h1{text-align:center;margin:0;font-size:36px}
 </div>
 
 <div id="game">
-  <div class="player" id="pBlack">
-    <div class="pava">🤖</div>
-    <div><div class="pname">Bilgisayar ⚫</div><div class="prate">⭐ 1200</div></div>
-    <div class="captured" id="capBlack"></div>
-    <div class="clock" id="clockBlack">05:00</div>
+  <div class="player" id="pTop">
+    <div class="pava" id="avaTop">🤖</div>
+    <div><div class="pname" id="nameTop">Bilgisayar ⚫</div><div class="prate">⭐ 1200</div></div>
+    <div class="captured" id="capTop"></div>
+    <div class="clock" id="clockTop">05:00</div>
   </div>
   <div id="modeName"></div>
   <div id="status">Senin sıran ⚪</div>
+  <button id="shareBtn" onclick="shareRoom()">📤 Arkadaşına Gönder</button>
   <div id="board"></div>
-  <div class="player" id="pWhite">
+  <div class="player" id="pBottom">
     <div class="pava">👤</div>
-    <div><div class="pname" id="name2">Oyuncu ⚪</div><div class="prate">⭐ <span id="rating2">1200</span></div></div>
-    <div class="captured" id="capWhite"></div>
-    <div class="clock" id="clockWhite">05:00</div>
+    <div><div class="pname" id="nameBottom">Oyuncu ⚪</div><div class="prate">⭐ <span id="rating2">1200</span></div></div>
+    <div class="captured" id="capBottom"></div>
+    <div class="clock" id="clockBottom">05:00</div>
   </div>
   <div class="actions">
     <button onclick="goHome()">←<span>Çıkış</span></button>
@@ -125,136 +135,194 @@ h1{text-align:center;margin:0;font-size:36px}
 <div id="toast"></div>
 
 <script>
+const DB='https://dama-oyunu-33845-default-rtdb.firebaseio.com';
 const $=id=>document.getElementById(id);
-let myName='Oyuncu';
-try{
-  const tg=window.Telegram&&Telegram.WebApp;
-  if(tg){tg.ready();tg.expand();
-    const u=tg.initDataUnsafe&&tg.initDataUnsafe.user;
-    if(u&&u.first_name)myName=u.first_name;}
-}catch(e){}
-$('name').textContent=myName;$('name2').textContent=myName+' ⚪';
-
-function loadNum(key,def){try{const v=parseInt(localStorage.getItem(key));return isNaN(v)?def:v;}catch(e){return def;}}
-let rating=loadNum('rating',1200),coins=loadNum('coins',500);
-let wins=loadNum('wins',0),games=loadNum('games',0);
-function save(){
-  try{localStorage.setItem('rating',rating);localStorage.setItem('coins',coins);
-      localStorage.setItem('wins',wins);localStorage.setItem('games',games);}catch(e){}
+let myName='Oyuncu',tg=null;
+try{tg=window.Telegram&&Telegram.WebApp;
+  if(tg){tg.ready();tg.expand();const u=tg.initDataUnsafe&&tg.initDataUnsafe.user;
+    if(u&&u.first_name)myName=u.first_name;}}catch(e){}
+$('name').textContent=myName;
+function loadNum(k,d){try{const v=parseInt(localStorage.getItem(k));return isNaN(v)?d:v;}catch(e){return d;}}
+let rating=loadNum('rating',1200),coins=loadNum('coins',500),wins=loadNum('wins',0),games=loadNum('games',0);
+function save(){try{localStorage.setItem('rating',rating);localStorage.setItem('coins',coins);
+  localStorage.setItem('wins',wins);localStorage.setItem('games',games);}catch(e){}
   $('rating').textContent=rating;$('rating2').textContent=rating;$('coins').textContent=coins;
-  $('wins').textContent=wins;$('games').textContent=games;
-}
+  $('wins').textContent=wins;$('games').textContent=games;}
 save();
 let toastTimer;
-function soon(){const t=$('toast');t.textContent='Yakında geliyor 🔜';t.style.display='block';
-  clearTimeout(toastTimer);toastTimer=setTimeout(()=>t.style.display='none',1800);}
-function goHome(){clearInterval(timer);$('game').style.display='none';$('home').style.display='block';$('nav').style.display='grid';}
+function toast(msg){const t=$('toast');t.textContent=msg;t.style.display='block';
+  clearTimeout(toastTimer);toastTimer=setTimeout(()=>t.style.display='none',2200);}
+function soon(){toast('Yakında geliyor 🔜');}
+function toggleFriend(){const f=$('friendBox');f.style.display=f.style.display==='block'?'none':'block';}
+function goHome(){clearInterval(timer);clearInterval(pollTimer);online=false;
+  $('game').style.display='none';$('home').style.display='block';$('nav').style.display='grid';}
 
-let b=[],turn=1,sel=-1,hints=[],over=false,last=[],timer=null,timeW=300,timeB=300,mode='asia',DIRS=[],total=12,N=8;
+let b=[],turn=1,sel=-1,hints=[],over=false,last=[],timer=null,pollTimer=null;
+let timeW=300,timeB=300,mode='asia',DIRS=[],total=12,N=8;
+let online=false,mySide=1,roomCode='',oppName='',lastUpdated=0;
 const inside=(r,c)=>r>=0&&r<N&&c>=0&&c<N;
 const side=v=>v===1||v===3?1:v?2:0;
 const king=v=>v>2;
 const NAMES={turk:'🇹🇷 Türk Daması',asia:'🌏 Asya Daması',intl:'🌍 Uluslararası Dama'};
 
-function startGame(m){
-  mode=m;N=mode==='intl'?10:8;
+function setupMode(m){mode=m;N=mode==='intl'?10:8;
   DIRS=mode==='turk'?[[-1,0],[1,0],[0,-1],[0,1]]:[[-1,-1],[-1,1],[1,-1],[1,1]];
-  total=mode==='turk'?16:mode==='asia'?12:20;
-  $('modeName').textContent=NAMES[mode];
-  $('home').style.display='none';$('nav').style.display='none';$('game').style.display='block';
-  b=Array(N*N).fill(0);
+  total=mode==='turk'?16:mode==='asia'?12:20;}
+function makeBoard(){const bd=Array(N*N).fill(0);
   for(let r=0;r<N;r++)for(let c=0;c<N;c++){
-    if(mode==='turk'){
-      if(r===1||r===2)b[r*N+c]=2;
-      if(r===5||r===6)b[r*N+c]=1;
-    }else if((r+c)%2===1){
-      const rows=mode==='asia'?3:4;
-      if(r<rows)b[r*N+c]=2;
-      if(r>=N-rows)b[r*N+c]=1;
-    }
-  }
-  turn=1;sel=-1;hints=[];over=false;last=[];
-  timeW=300;timeB=300;clearInterval(timer);timer=setInterval(tick,1000);
-  $('status').textContent='Senin sıran ⚪';draw();
+    if(mode==='turk'){if(r===1||r===2)bd[r*N+c]=2;if(r===5||r===6)bd[r*N+c]=1;}
+    else if((r+c)%2===1){const rows=mode==='asia'?3:4;
+      if(r<rows)bd[r*N+c]=2;if(r>=N-rows)bd[r*N+c]=1;}}
+  return bd;}
+function openGame(){
+  $('modeName').textContent=NAMES[mode]+(online?' • Oda: '+roomCode:'');
+  $('home').style.display='none';$('nav').style.display='none';$('game').style.display='block';
+  sel=-1;hints=[];over=false;last=[];timeW=300;timeB=300;
+  clearInterval(timer);if(!online)timer=setInterval(tick,1000);
+  updateNames();updateStatus();draw();
 }
+function updateNames(){
+  const myIcon=mySide===1?' ⚪':' ⚫',oppIcon=mySide===1?' ⚫':' ⚪';
+  $('nameBottom').textContent=myName+myIcon;
+  $('nameTop').textContent=(online?(oppName||'Arkadaş bekleniyor...'):'Bilgisayar')+oppIcon;
+  $('avaTop').textContent=online?'👤':'🤖';
+  $('shareBtn').style.display=(online&&!oppName)?'block':'none';
+}
+function updateStatus(){
+  if(over)return;
+  if(online&&!oppName){$('status').textContent='Arkadaşın bekleniyor... Kod: '+roomCode;return;}
+  const mine=online?turn===mySide:turn===1;
+  $('status').textContent=mine?'Senin sıran '+(mySide===1?'⚪':'⚫'):(online?oppName+' düşünüyor...':'Bilgisayar düşünüyor...');
+}
+function startGame(m){online=false;mySide=1;oppName='';setupMode(m);b=makeBoard();turn=1;openGame();}
+
+/* --- Arkadaşla oyun --- */
+function roomUrl(code){return DB+'/rooms/'+code+'.json';}
+function createRoom(m){
+  setupMode(m);
+  roomCode='';const chars='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+  for(let i=0;i<5;i++)roomCode+=chars[Math.floor(Math.random()*chars.length)];
+  const data={mode:m,board:makeBoard(),turn:1,white:myName,black:'',last:[],winner:0,by:1,updated:Date.now()};
+  fetch(roomUrl(roomCode),{method:'PUT',body:JSON.stringify(data)})
+    .then(r=>{if(!r.ok)throw 0;
+      online=true;mySide=1;oppName='';b=data.board;turn=1;lastUpdated=data.updated;
+      openGame();startPoll();})
+    .catch(()=>toast('Bağlantı hatası, tekrar dene ⚠️'));
+}
+function joinByCode(){
+  const code=$('joinCode').value.trim().toUpperCase();
+  if(code.length<4)return toast('Kodu yaz ⚠️');
+  joinRoom(code);
+}
+function joinRoom(code){
+  fetch(roomUrl(code)).then(r=>r.json()).then(data=>{
+    if(!data)return toast('Oda bulunamadı ⚠️');
+    if(data.black&&data.black!==myName)return toast('Oda dolu ⚠️');
+    roomCode=code;setupMode(data.mode);
+    if(myName==='Oyuncu'){const n=prompt('Adın nedir?');if(n)myName=n;}
+    online=true;mySide=2;oppName=data.white;b=data.board;turn=data.turn;
+    last=data.last||[];lastUpdated=data.updated||0;
+    fetch(roomUrl(code),{method:'PATCH',body:JSON.stringify({black:myName,by:2,updated:Date.now()})});
+    openGame();startPoll();
+    if(data.winner)finishOnline(data.winner);
+  }).catch(()=>toast('Bağlantı hatası ⚠️'));
+}
+function shareRoom(){
+  const link=location.origin+location.pathname+'?room='+roomCode;
+  const text='Benimle dama oyna! Oda kodu: '+roomCode;
+  const share='https://t.me/share/url?url='+encodeURIComponent(link)+'&text='+encodeURIComponent(text);
+  if(tg&&tg.openTelegramLink)tg.openTelegramLink(share);
+  else if(navigator.share)navigator.share({title:'Dama',text:text,url:link});
+  else toast('Kod: '+roomCode);
+}
+function pushState(extra){
+  if(!online)return;
+  const data=Object.assign({board:b,turn:turn,last:last,by:mySide,updated:Date.now()},extra||{});
+  lastUpdated=data.updated;
+  fetch(roomUrl(roomCode),{method:'PATCH',body:JSON.stringify(data)}).catch(()=>{});
+}
+function startPoll(){
+  clearInterval(pollTimer);
+  pollTimer=setInterval(()=>{
+    if(!online)return;
+    fetch(roomUrl(roomCode)).then(r=>r.json()).then(data=>{
+      if(!data)return;
+      const opp=mySide===1?data.black:data.white;
+      if(opp&&opp!==oppName){oppName=opp;updateNames();updateStatus();toast(opp+' katıldı 🎉');}
+      if(data.updated&&data.updated!==lastUpdated&&data.by!==mySide){
+        lastUpdated=data.updated;b=data.board;turn=data.turn;last=data.last||[];
+        sel=-1;hints=[];draw();updateStatus();
+        if(data.winner)finishOnline(data.winner);
+      }
+    }).catch(()=>{});
+  },1500);
+}
+function finishOnline(winner){
+  if(over)return;over=true;games++;
+  if(winner===mySide){wins++;rating+=12;coins+=50;$('status').textContent='Kazandın! 🏆 +12 ⭐ +50 🪙';}
+  else{rating=Math.max(100,rating-10);$('status').textContent='Kaybettin 😔 -10 ⭐';}
+  save();draw();
+}
+try{
+  const roomParam=new URLSearchParams(location.search).get('room');
+  if(roomParam)setTimeout(()=>joinRoom(roomParam.toUpperCase()),400);
+}catch(e){}
+
+/* --- Oyun kuralları --- */
 function fmt(s){return String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0');}
 function tick(){if(over)return;
   if(turn===1)timeW=Math.max(0,timeW-1);else timeB=Math.max(0,timeB-1);
-  $('clockWhite').textContent=fmt(timeW);$('clockBlack').textContent=fmt(timeB);
-  if(!timeW)finish(false,'Süren bitti ⏰');else if(!timeB)finish(true,'Bilgisayarın süresi bitti ⏰');
-}
-function promote(v,to){
-  if(v===1&&to<N)return 3;
-  if(v===2&&to>=N*(N-1))return 4;
-  return v;
-}
+  drawClocks();
+  if(!timeW)finish(false,'Süren bitti ⏰');else if(!timeB)finish(true,'Bilgisayarın süresi bitti ⏰');}
+function drawClocks(){
+  $('clockBottom').textContent=fmt(mySide===1?timeW:timeB);
+  $('clockTop').textContent=fmt(mySide===1?timeB:timeW);}
+function promote(v,to){if(v===1&&to<N)return 3;if(v===2&&to>=N*(N-1))return 4;return v;}
 function capturesFrom(bd,i){
-  const v=bd[i],s=side(v),r=Math.floor(i/N),c=i%N,out=[];
-  const back=s===1?1:-1;
-  for(const d of DIRS){
-    const dr=d[0],dc=d[1];
+  const v=bd[i],s=side(v),r=Math.floor(i/N),c=i%N,out=[],back=s===1?1:-1;
+  for(const d of DIRS){const dr=d[0],dc=d[1];
     if(mode==='turk'&&!king(v)&&dr===back)continue;
-    if(!king(v)){
-      const r1=r+dr,c1=c+dc,r2=r+2*dr,c2=c+2*dc;
-      if(inside(r2,c2)&&side(bd[r1*N+c1])===3-s&&!bd[r2*N+c2])out.push({to:r2*N+c2,cap:r1*N+c1});
-    }else{
-      let r1=r+dr,c1=c+dc,cap=-1;
+    if(!king(v)){const r1=r+dr,c1=c+dc,r2=r+2*dr,c2=c+2*dc;
+      if(inside(r2,c2)&&side(bd[r1*N+c1])===3-s&&!bd[r2*N+c2])out.push({to:r2*N+c2,cap:r1*N+c1});}
+    else{let r1=r+dr,c1=c+dc,cap=-1;
       while(inside(r1,c1)){const j=r1*N+c1;
         if(!bd[j]){if(cap>=0)out.push({to:j,cap:cap});}
         else if(side(bd[j])===3-s&&cap<0)cap=j;else break;
-        r1+=dr;c1+=dc;}
-    }
-  }
-  return out;
-}
+        r1+=dr;c1+=dc;}}}
+  return out;}
 function sequences(bd,i,path,caps){
   const cs=capturesFrom(bd,i);
   if(!cs.length)return caps.length?[{path:path,caps:caps}]:[];
   let all=[];
-  for(const m of cs){
-    const nb=bd.slice();let v=promote(nb[i],m.to);
+  for(const m of cs){const nb=bd.slice();let v=promote(nb[i],m.to);
     if(mode==='intl'&&king(v)&&!king(bd[i]))v=bd[i];
     nb[i]=0;nb[m.cap]=0;nb[m.to]=v;
     const next=sequences(nb,m.to,path.concat(m.to),caps.concat(m.cap));
     if(next.length)all=all.concat(next);
-    else all.push({path:path.concat(m.to),caps:caps.concat(m.cap)});
-  }
-  if(mode!=='asia'){
-    const max=Math.max.apply(null,all.map(x=>x.caps.length));
-    return all.filter(x=>x.caps.length===max);
-  }
-  return all;
-}
+    else all.push({path:path.concat(m.to),caps:caps.concat(m.cap)});}
+  if(mode!=='asia'){const max=Math.max.apply(null,all.map(x=>x.caps.length));
+    return all.filter(x=>x.caps.length===max);}
+  return all;}
 function allMoves(s){
   let caps=[];
   for(let i=0;i<N*N;i++)if(side(b[i])===s)caps=caps.concat(sequences(b,i,[i],[]));
-  if(caps.length){
-    if(mode!=='asia'){const m=Math.max.apply(null,caps.map(x=>x.caps.length));return caps.filter(x=>x.caps.length===m);}
-    return caps;
-  }
+  if(caps.length){if(mode!=='asia'){const m=Math.max.apply(null,caps.map(x=>x.caps.length));
+    return caps.filter(x=>x.caps.length===m);}return caps;}
   const out=[],fwd=s===1?-1:1;
-  for(let i=0;i<N*N;i++){
-    if(side(b[i])!==s)continue;const r=Math.floor(i/N),c=i%N;
-    for(const d of DIRS){
-      const dr=d[0],dc=d[1];
-      if(!king(b[i])){
-        if(mode!=='turk'&&dr!==fwd)continue;
-        if(mode==='turk'&&dr===-fwd)continue;
-      }
+  for(let i=0;i<N*N;i++){if(side(b[i])!==s)continue;const r=Math.floor(i/N),c=i%N;
+    for(const d of DIRS){const dr=d[0],dc=d[1];
+      if(!king(b[i])){if(mode!=='turk'&&dr!==fwd)continue;if(mode==='turk'&&dr===-fwd)continue;}
       let r1=r+dr,c1=c+dc;
-      while(inside(r1,c1)&&!b[r1*N+c1]){
-        out.push({path:[i,r1*N+c1],caps:[]});
-        if(!king(b[i]))break;r1+=dr;c1+=dc;
-      }
-    }
-  }
-  return out;
-}
+      while(inside(r1,c1)&&!b[r1*N+c1]){out.push({path:[i,r1*N+c1],caps:[]});
+        if(!king(b[i]))break;r1+=dr;c1+=dc;}}}
+  return out;}
 function draw(){
   const el=$('board');el.innerHTML='';
   el.style.gridTemplateColumns='repeat('+N+',1fr)';
   el.style.gridTemplateRows='repeat('+N+',1fr)';
-  for(let i=0;i<N*N;i++){
+  const order=[];for(let i=0;i<N*N;i++)order.push(i);
+  if(mySide===2)order.reverse();
+  for(const i of order){
     const r=Math.floor(i/N),c=i%N,d=document.createElement('div');
     d.className='cell '+(((r+c)%2)?'dark':'light')+(i===sel?' sel':'')+(last.indexOf(i)>=0?' last':'')+(hints.indexOf(i)>=0?' hint':'');
     if(c===0)d.innerHTML+='<span class="coord r">'+(N-r)+'</span>';
@@ -263,68 +331,66 @@ function draw(){
       p.className='piece '+(side(b[i])===1?'white':'black');
       p.textContent=king(b[i])?'👑':'';d.appendChild(p);}
     (function(idx){d.onclick=function(){tap(idx);};})(i);
-    el.appendChild(d);
-  }
+    el.appendChild(d);}
   const nw=b.filter(v=>side(v)===1).length,nb=b.filter(v=>side(v)===2).length;
-  $('capWhite').textContent='⚫'.repeat(Math.max(0,total-nb));
-  $('capBlack').textContent='⚪'.repeat(Math.max(0,total-nw));
-  $('pWhite').classList.toggle('turn',turn===1&&!over);
-  $('pBlack').classList.toggle('turn',turn===2&&!over);
-  $('clockWhite').textContent=fmt(timeW);$('clockBlack').textContent=fmt(timeB);
-}
+  const capByWhite='⚫'.repeat(Math.max(0,total-nb)),capByBlack='⚪'.repeat(Math.max(0,total-nw));
+  $('capBottom').textContent=mySide===1?capByWhite:capByBlack;
+  $('capTop').textContent=mySide===1?capByBlack:capByWhite;
+  $('pBottom').classList.toggle('turn',turn===mySide&&!over);
+  $('pTop').classList.toggle('turn',turn!==mySide&&!over);
+  drawClocks();}
 function tap(i){
-  if(over||turn!==1)return;
-  const moves=allMoves(1);
+  if(over)return;
+  if(online&&(turn!==mySide||!oppName))return;
+  if(!online&&turn!==1)return;
+  const moves=allMoves(mySide);
   if(!moves.length)return;
   if(sel>=0&&hints.indexOf(i)>=0){
     const m=moves.find(x=>x.path[0]===sel&&x.path[1]===i);
-    if(m)return doMove(m);
-  }
-  if(side(b[i])===1){
+    if(m)return doMove(m);}
+  if(side(b[i])===mySide){
     const mine=moves.filter(x=>x.path[0]===i);
     if(mine.length){sel=i;hints=[...new Set(mine.map(x=>x.path[1]))];}
     else{sel=-1;hints=[];$('status').textContent=moves[0].caps.length?'Taş yemek zorundasın! ⚠️':'Bu taş hareket edemez';}
   }else{sel=-1;hints=[];}
-  draw();
-}
+  draw();}
+function winnerNow(){
+  const w=b.some(v=>side(v)===1),bl=b.some(v=>side(v)===2);
+  if(!bl)return 1;if(!w)return 2;
+  if(!allMoves(turn).length)return 3-turn;
+  return 0;}
 function doMove(m){
   let cur=m.path[0];last=[m.path[0],m.path[m.path.length-1]];
-  for(let k=1;k<m.path.length;k++){
-    let v=b[cur];b[cur]=0;
+  for(let k=1;k<m.path.length;k++){let v=b[cur];b[cur]=0;
     if(m.caps[k-1]!==undefined)b[m.caps[k-1]]=0;
     if(k===m.path.length-1||mode!=='intl')v=promote(v,m.path[k]);
-    b[m.path[k]]=v;cur=m.path[k];
-  }
+    b[m.path[k]]=v;cur=m.path[k];}
   sel=-1;hints=[];
   const ate=m.caps.length,promoted=king(b[cur]);
   turn=3-turn;
-  if(checkEnd())return draw();
+  const win=winnerNow();
+  if(online){
+    pushState({winner:win});
+    draw();
+    if(win)finishOnline(win);
+    else{$('status').textContent=ate>1?'Harika! '+ate+' taş yedin 🎉':ate?'Taş yedin! 🎉':promoted?'Dama oldun! 👑':oppName+' düşünüyor...';}
+    return;}
+  if(win){finish(win===1,'');return draw();}
   $('status').textContent=turn===2?(ate>1?'Harika! '+ate+' taş yedin 🎉':ate?'Taş yedin! 🎉':promoted?'Dama oldun! 👑':'Bilgisayar düşünüyor...'):'Senin sıran ⚪';
   draw();
-  if(turn===2)setTimeout(ai,650);
-}
-function ai(){
-  if(over)return;const moves=allMoves(2);
-  if(!moves.length)return checkEnd();
+  if(turn===2)setTimeout(ai,650);}
+function ai(){if(over||online)return;const moves=allMoves(2);
+  if(!moves.length)return;
   moves.sort((x,y)=>y.caps.length-x.caps.length);
   const best=moves.filter(m=>m.caps.length===moves[0].caps.length);
-  doMove(best[Math.floor(Math.random()*best.length)]);
-}
-function resign(){if(!over)finish(false,'Teslim oldun 🏳️');}
-function finish(won,text){
-  if(over)return;
-  over=true;clearInterval(timer);games++;
+  doMove(best[Math.floor(Math.random()*best.length)]);}
+function resign(){if(over)return;
+  if(online){pushState({winner:3-mySide});finishOnline(3-mySide);}
+  else finish(false,'Teslim oldun 🏳️');}
+function finish(won,text){if(over)return;over=true;clearInterval(timer);games++;
   if(won){wins++;rating+=12;coins+=50;$('status').textContent=text+' Kazandın! 🏆 +12 ⭐ +50 🪙';}
   else{rating=Math.max(100,rating-10);$('status').textContent=text+' Kaybettin 😔 -10 ⭐';}
-  save();draw();
-}
-function checkEnd(){
-  const w=b.some(v=>side(v)===1),bl=b.some(v=>side(v)===2);
-  if(!bl){finish(true,'');return true;}
-  if(!w){finish(false,'');return true;}
-  if(!allMoves(turn).length){finish(turn===2,'Hamle kalmadı.');return true;}
-  return false;
-}
+  save();draw();}
 </script>
 </body>
 </html>
