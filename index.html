@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html lang="uz">
+<html lang="tr">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>Shashka</title>
+<title>Dama</title>
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
 <style>
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
@@ -14,14 +14,17 @@ button{font-family:inherit;cursor:pointer;border:0}
 .avatar{width:54px;height:54px;border-radius:50%;background:linear-gradient(145deg,#f6d365,#b8860b);display:flex;align-items:center;justify-content:center;font-size:28px}
 .name{font-size:19px;font-weight:bold}.rating{color:#f2c94c;margin-top:4px}
 .money{margin-left:auto;text-align:right;line-height:1.7;font-weight:bold}
-.logo{text-align:center;margin:30px 0 8px;font-size:42px}
+.logo{text-align:center;margin:26px 0 8px;font-size:42px}
 h1{text-align:center;margin:0;font-size:36px}
-.sub{text-align:center;color:#bbb;margin:8px 0 24px}
-.big{width:100%;padding:18px;border-radius:18px;font-size:21px;font-weight:bold;margin:9px 0}
-.big small{display:block;font-size:13px;font-weight:normal;opacity:.75;margin-top:4px}
-.play{background:linear-gradient(145deg,#ffd95e,#d99a16);color:#231a00}
-.turk{background:#222228;color:#fff;border:1px solid #555}
-.friend{background:#1b1b20;color:#fff;border:1px solid #333}
+.sub{text-align:center;color:#bbb;margin:8px 0 20px}
+.modes{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.mode{background:#1e1e25;border:1px solid #3a3a44;border-radius:18px;padding:20px 10px;color:#fff;text-align:center}
+.mode .ic{font-size:36px}
+.mode b{display:block;font-size:18px;margin:8px 0 4px}
+.mode small{color:#aaa;font-size:12px;line-height:1.5;display:block}
+.mode.wide{grid-column:span 2;background:linear-gradient(145deg,#ffd95e,#d99a16);color:#231a00;border:0}
+.mode.wide small{color:#5a4500}
+.friend{width:100%;padding:17px;border-radius:18px;font-size:19px;font-weight:bold;margin-top:12px;background:#1b1b20;color:#fff;border:1px solid #333}
 .cards{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:16px}
 .card{background:#1b1b20;border:1px solid #333;border-radius:16px;padding:16px;text-align:center}
 .card b{font-size:21px;color:#f2c94c}.card div{color:#aaa;margin-top:5px;font-size:14px}
@@ -37,16 +40,16 @@ h1{text-align:center;margin:0;font-size:36px}
 .clock{background:#26262e;border-radius:9px;padding:6px 9px;font-weight:bold}
 #modeName{text-align:center;color:#aaa;font-size:14px}
 #status{text-align:center;font-weight:bold;color:#f2c94c;min-height:22px;margin:4px 0}
-#board{display:grid;grid-template-columns:repeat(8,1fr);grid-template-rows:repeat(8,1fr);width:min(97vw,480px);aspect-ratio:1;margin:auto;border:6px solid #c9a876;border-radius:6px;overflow:hidden}
+#board{display:grid;width:min(97vw,480px);aspect-ratio:1;margin:auto;border:6px solid #c9a876;border-radius:6px;overflow:hidden}
 .cell{display:flex;align-items:center;justify-content:center;position:relative}
 .light{background:#ecd7b0}.dark{background:#a97c50}
-.coord{position:absolute;font-size:10px;font-weight:bold;opacity:.8}
+.coord{position:absolute;font-size:9px;font-weight:bold;opacity:.8}
 .coord.r{top:2px;left:3px}.coord.f{bottom:2px;right:3px}
 .light .coord{color:#a97c50}.dark .coord{color:#ecd7b0}
 .cell.sel{outline:4px solid #ffd95e;outline-offset:-4px}
 .cell.last{box-shadow:inset 0 0 0 100px #ffd95e55}
 .cell.hint:after{content:"";width:30%;height:30%;border-radius:50%;background:#35b558;box-shadow:0 0 8px #35b558}
-.piece{width:84%;height:84%;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:20px;box-shadow:0 3px 6px #0009,inset 0 -5px 8px #0004,inset 0 4px 6px #fff7;z-index:1}
+.piece{width:84%;height:84%;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:18px;box-shadow:0 3px 6px #0009,inset 0 -5px 8px #0004,inset 0 4px 6px #fff7;z-index:1}
 .white{background:radial-gradient(circle at 35% 28%,#ffffff,#e6ddcb 60%,#b8ab90);color:#b8860b}
 .black{background:radial-gradient(circle at 35% 28%,#777,#2b2b2b 60%,#000);color:#ffd95e}
 .actions{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:12px}
@@ -60,114 +63,144 @@ h1{text-align:center;margin:0;font-size:36px}
 <div id="home">
   <div class="top">
     <div class="avatar">♟️</div>
-    <div><div class="name" id="name">O'yinchi</div>
+    <div><div class="name" id="name">Oyuncu</div>
     <div class="rating">⭐ <span id="rating">1200</span></div></div>
     <div class="money">🪙 <span id="coins">500</span><br>💎 0</div>
   </div>
   <div class="logo">⚪⚫</div>
-  <h1>SHASHKA</h1>
-  <div class="sub">Qaysi birini o'ynaysan? Tanla:</div>
-  <button class="big play" onclick="startGame('rus')">⚪⚫ Oddiy shashka<small>12 tadan tosh, diagonal yuradi</small></button>
-  <button class="big turk" onclick="startGame('turk')">🇹🇷 Turk damasi<small>16 tadan tosh, to'g'riga yuradi</small></button>
-  <button class="big friend" onclick="soon()">👥 Do'st bilan o'yna</button>
+  <h1>DAMA</h1>
+  <div class="sub">Hangisini oynamak istersin? Seç:</div>
+  <div class="modes">
+    <button class="mode" onclick="startGame('turk')">
+      <span class="ic">🇹🇷</span><b>Türk Daması</b>
+      <small>8x8 tahta<br>16 taş, düz gider</small>
+    </button>
+    <button class="mode" onclick="startGame('asia')">
+      <span class="ic">🌏</span><b>Asya Daması</b>
+      <small>8x8 tahta<br>12 taş, çapraz gider</small>
+    </button>
+    <button class="mode wide" onclick="startGame('intl')">
+      <span class="ic">🌍</span><b>Uluslararası Dama</b>
+      <small>10x10 tahta, 20 taş. Dünyada en çok oynanan</small>
+    </button>
+  </div>
+  <button class="friend" onclick="soon()">👥 Arkadaşla Oyna</button>
   <div class="cards">
-    <div class="card"><b id="wins">0</b><div>G'alaba</div></div>
-    <div class="card"><b id="games">0</b><div>O'ynalgan o'yin</div></div>
+    <div class="card"><b id="wins">0</b><div>Galibiyet</div></div>
+    <div class="card"><b id="games">0</b><div>Oynanan Oyun</div></div>
   </div>
 </div>
 
 <div class="nav" id="nav">
   <button onclick="soon()">👤<br>Profil</button>
-  <button class="on">♟️<br>O'yin</button>
+  <button class="on">♟️<br>Oyun</button>
   <button onclick="soon()">🏆<br>Reyting</button>
-  <button onclick="soon()">⚔️<br>Turnir</button>
+  <button onclick="soon()">⚔️<br>Turnuva</button>
 </div>
 
 <div id="game">
   <div class="player" id="pBlack">
     <div class="pava">🤖</div>
-    <div><div class="pname">Kompyuter ⚫</div><div class="prate">⭐ 1200</div></div>
+    <div><div class="pname">Bilgisayar ⚫</div><div class="prate">⭐ 1200</div></div>
     <div class="captured" id="capBlack"></div>
     <div class="clock" id="clockBlack">05:00</div>
   </div>
   <div id="modeName"></div>
-  <div id="status">Sening navbating ⚪</div>
+  <div id="status">Senin sıran ⚪</div>
   <div id="board"></div>
   <div class="player" id="pWhite">
     <div class="pava">👤</div>
-    <div><div class="pname" id="name2">O'yinchi ⚪</div><div class="prate">⭐ <span id="rating2">1200</span></div></div>
+    <div><div class="pname" id="name2">Oyuncu ⚪</div><div class="prate">⭐ <span id="rating2">1200</span></div></div>
     <div class="captured" id="capWhite"></div>
     <div class="clock" id="clockWhite">05:00</div>
   </div>
   <div class="actions">
-    <button onclick="goHome()">←<span>Chiqish</span></button>
-    <button onclick="soon()">💬<span>Chat</span></button>
-    <button onclick="soon()">🤝<span>Durang</span></button>
-    <button onclick="resign()">🏳️<span>Taslim</span></button>
+    <button onclick="goHome()">←<span>Çıkış</span></button>
+    <button onclick="soon()">💬<span>Sohbet</span></button>
+    <button onclick="soon()">🤝<span>Berabere</span></button>
+    <button onclick="resign()">🏳️<span>Teslim</span></button>
   </div>
 </div>
 
 <div id="toast"></div>
 
 <script>
-const tg=window.Telegram&&Telegram.WebApp;
-let myName="O'yinchi";
-if(tg){tg.ready();tg.expand();const u=tg.initDataUnsafe&&tg.initDataUnsafe.user;
-  if(u)myName=u.first_name||myName;}
 const $=id=>document.getElementById(id);
+let myName='Oyuncu';
+try{
+  const tg=window.Telegram&&Telegram.WebApp;
+  if(tg){tg.ready();tg.expand();
+    const u=tg.initDataUnsafe&&tg.initDataUnsafe.user;
+    if(u&&u.first_name)myName=u.first_name;}
+}catch(e){}
 $('name').textContent=myName;$('name2').textContent=myName+' ⚪';
-let rating=+localStorage.rating||1200,coins=+localStorage.coins||500;
-let wins=+localStorage.wins||0,games=+localStorage.games||0;
-function save(){localStorage.rating=rating;localStorage.coins=coins;localStorage.wins=wins;localStorage.games=games;
+
+function loadNum(key,def){try{const v=parseInt(localStorage.getItem(key));return isNaN(v)?def:v;}catch(e){return def;}}
+let rating=loadNum('rating',1200),coins=loadNum('coins',500);
+let wins=loadNum('wins',0),games=loadNum('games',0);
+function save(){
+  try{localStorage.setItem('rating',rating);localStorage.setItem('coins',coins);
+      localStorage.setItem('wins',wins);localStorage.setItem('games',games);}catch(e){}
   $('rating').textContent=rating;$('rating2').textContent=rating;$('coins').textContent=coins;
-  $('wins').textContent=wins;$('games').textContent=games;}
+  $('wins').textContent=wins;$('games').textContent=games;
+}
 save();
-function soon(){const t=$('toast');t.textContent='Tez orada 🔜';t.style.display='block';
-  setTimeout(()=>t.style.display='none',1800);}
+let toastTimer;
+function soon(){const t=$('toast');t.textContent='Yakında geliyor 🔜';t.style.display='block';
+  clearTimeout(toastTimer);toastTimer=setTimeout(()=>t.style.display='none',1800);}
 function goHome(){clearInterval(timer);$('game').style.display='none';$('home').style.display='block';$('nav').style.display='grid';}
 
-let b,turn,sel,hints,over,last,timer,timeW,timeB,mode,DIRS,total;
-const inside=(r,c)=>r>=0&&r<8&&c>=0&&c<8;
+let b=[],turn=1,sel=-1,hints=[],over=false,last=[],timer=null,timeW=300,timeB=300,mode='asia',DIRS=[],total=12,N=8;
+const inside=(r,c)=>r>=0&&r<N&&c>=0&&c<N;
 const side=v=>v===1||v===3?1:v?2:0;
 const king=v=>v>2;
+const NAMES={turk:'🇹🇷 Türk Daması',asia:'🌏 Asya Daması',intl:'🌍 Uluslararası Dama'};
 
 function startGame(m){
-  mode=m;
-  DIRS=mode==='rus'?[[-1,-1],[-1,1],[1,-1],[1,1]]:[[-1,0],[1,0],[0,-1],[0,1]];
-  total=mode==='rus'?12:16;
-  $('modeName').textContent=mode==='rus'?'⚪⚫ Oddiy shashka':'🇹🇷 Turk damasi';
+  mode=m;N=mode==='intl'?10:8;
+  DIRS=mode==='turk'?[[-1,0],[1,0],[0,-1],[0,1]]:[[-1,-1],[-1,1],[1,-1],[1,1]];
+  total=mode==='turk'?16:mode==='asia'?12:20;
+  $('modeName').textContent=NAMES[mode];
   $('home').style.display='none';$('nav').style.display='none';$('game').style.display='block';
-  b=Array(64).fill(0);
-  for(let r=0;r<8;r++)for(let c=0;c<8;c++){
-    if(mode==='rus'){
-      if((r+c)%2===1){if(r<3)b[r*8+c]=2;if(r>4)b[r*8+c]=1;}
-    }else{
-      if(r===1||r===2)b[r*8+c]=2;
-      if(r===5||r===6)b[r*8+c]=1;
+  b=Array(N*N).fill(0);
+  for(let r=0;r<N;r++)for(let c=0;c<N;c++){
+    if(mode==='turk'){
+      if(r===1||r===2)b[r*N+c]=2;
+      if(r===5||r===6)b[r*N+c]=1;
+    }else if((r+c)%2===1){
+      const rows=mode==='asia'?3:4;
+      if(r<rows)b[r*N+c]=2;
+      if(r>=N-rows)b[r*N+c]=1;
     }
   }
   turn=1;sel=-1;hints=[];over=false;last=[];
   timeW=300;timeB=300;clearInterval(timer);timer=setInterval(tick,1000);
-  $('status').textContent='Sening navbating ⚪';draw();
+  $('status').textContent='Senin sıran ⚪';draw();
 }
-function fmt(s){return String(s/60|0).padStart(2,'0')+':'+String(s%60).padStart(2,'0');}
+function fmt(s){return String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0');}
 function tick(){if(over)return;
   if(turn===1)timeW=Math.max(0,timeW-1);else timeB=Math.max(0,timeB-1);
   $('clockWhite').textContent=fmt(timeW);$('clockBlack').textContent=fmt(timeB);
-  if(!timeW)finish(false,'Vaqting tugadi ⏰');if(!timeB)finish(true,'Kompyuter vaqti tugadi ⏰');
+  if(!timeW)finish(false,'Süren bitti ⏰');else if(!timeB)finish(true,'Bilgisayarın süresi bitti ⏰');
+}
+function promote(v,to){
+  if(v===1&&to<N)return 3;
+  if(v===2&&to>=N*(N-1))return 4;
+  return v;
 }
 function capturesFrom(bd,i){
-  const v=bd[i],s=side(v),r=i>>3,c=i%8,out=[];
+  const v=bd[i],s=side(v),r=Math.floor(i/N),c=i%N,out=[];
   const back=s===1?1:-1;
-  for(const[dr,dc]of DIRS){
+  for(const d of DIRS){
+    const dr=d[0],dc=d[1];
     if(mode==='turk'&&!king(v)&&dr===back)continue;
     if(!king(v)){
       const r1=r+dr,c1=c+dc,r2=r+2*dr,c2=c+2*dc;
-      if(inside(r2,c2)&&side(bd[r1*8+c1])===3-s&&!bd[r2*8+c2])out.push({to:r2*8+c2,cap:r1*8+c1});
+      if(inside(r2,c2)&&side(bd[r1*N+c1])===3-s&&!bd[r2*N+c2])out.push({to:r2*N+c2,cap:r1*N+c1});
     }else{
       let r1=r+dr,c1=c+dc,cap=-1;
-      while(inside(r1,c1)){const j=r1*8+c1;
-        if(!bd[j]){if(cap>=0)out.push({to:j,cap});}
+      while(inside(r1,c1)){const j=r1*N+c1;
+        if(!bd[j]){if(cap>=0)out.push({to:j,cap:cap});}
         else if(side(bd[j])===3-s&&cap<0)cap=j;else break;
         r1+=dr;c1+=dc;}
     }
@@ -176,38 +209,41 @@ function capturesFrom(bd,i){
 }
 function sequences(bd,i,path,caps){
   const cs=capturesFrom(bd,i);
-  if(!cs.length)return caps.length?[{path,caps}]:[];
+  if(!cs.length)return caps.length?[{path:path,caps:caps}]:[];
   let all=[];
   for(const m of cs){
-    const nb=bd.slice();let v=nb[i];nb[i]=0;nb[m.cap]=0;
-    if(v===1&&m.to<8)v=3;if(v===2&&m.to>55)v=4;nb[m.to]=v;
-    const next=sequences(nb,m.to,[...path,m.to],[...caps,m.cap]);
-    all.push(...(next.length?next:[{path:[...path,m.to],caps:[...caps,m.cap]}]));
+    const nb=bd.slice();let v=promote(nb[i],m.to);
+    if(mode==='intl'&&king(v)&&!king(bd[i]))v=bd[i];
+    nb[i]=0;nb[m.cap]=0;nb[m.to]=v;
+    const next=sequences(nb,m.to,path.concat(m.to),caps.concat(m.cap));
+    if(next.length)all=all.concat(next);
+    else all.push({path:path.concat(m.to),caps:caps.concat(m.cap)});
   }
-  if(mode==='turk'){
-    const max=Math.max(...all.map(x=>x.caps.length));
+  if(mode!=='asia'){
+    const max=Math.max.apply(null,all.map(x=>x.caps.length));
     return all.filter(x=>x.caps.length===max);
   }
   return all;
 }
 function allMoves(s){
   let caps=[];
-  for(let i=0;i<64;i++)if(side(b[i])===s)caps.push(...sequences(b,i,[i],[]));
+  for(let i=0;i<N*N;i++)if(side(b[i])===s)caps=caps.concat(sequences(b,i,[i],[]));
   if(caps.length){
-    if(mode==='turk'){const m=Math.max(...caps.map(x=>x.caps.length));return caps.filter(x=>x.caps.length===m);}
+    if(mode!=='asia'){const m=Math.max.apply(null,caps.map(x=>x.caps.length));return caps.filter(x=>x.caps.length===m);}
     return caps;
   }
   const out=[],fwd=s===1?-1:1;
-  for(let i=0;i<64;i++){
-    if(side(b[i])!==s)continue;const r=i>>3,c=i%8;
-    for(const[dr,dc]of DIRS){
+  for(let i=0;i<N*N;i++){
+    if(side(b[i])!==s)continue;const r=Math.floor(i/N),c=i%N;
+    for(const d of DIRS){
+      const dr=d[0],dc=d[1];
       if(!king(b[i])){
-        if(mode==='rus'&&dr!==fwd)continue;
+        if(mode!=='turk'&&dr!==fwd)continue;
         if(mode==='turk'&&dr===-fwd)continue;
       }
       let r1=r+dr,c1=c+dc;
-      while(inside(r1,c1)&&!b[r1*8+c1]){
-        out.push({path:[i,r1*8+c1],caps:[]});
+      while(inside(r1,c1)&&!b[r1*N+c1]){
+        out.push({path:[i,r1*N+c1],caps:[]});
         if(!king(b[i]))break;r1+=dr;c1+=dc;
       }
     }
@@ -216,19 +252,22 @@ function allMoves(s){
 }
 function draw(){
   const el=$('board');el.innerHTML='';
-  for(let i=0;i<64;i++){
-    const r=i>>3,c=i%8,d=document.createElement('div');
-    d.className='cell '+(((r+c)%2)?'dark':'light')+(i===sel?' sel':'')+(last.includes(i)?' last':'')+(hints.includes(i)?' hint':'');
-    if(c===0)d.innerHTML+='<span class="coord r">'+(8-r)+'</span>';
-    if(r===7)d.innerHTML+='<span class="coord f">'+'abcdefgh'[c]+'</span>';
+  el.style.gridTemplateColumns='repeat('+N+',1fr)';
+  el.style.gridTemplateRows='repeat('+N+',1fr)';
+  for(let i=0;i<N*N;i++){
+    const r=Math.floor(i/N),c=i%N,d=document.createElement('div');
+    d.className='cell '+(((r+c)%2)?'dark':'light')+(i===sel?' sel':'')+(last.indexOf(i)>=0?' last':'')+(hints.indexOf(i)>=0?' hint':'');
+    if(c===0)d.innerHTML+='<span class="coord r">'+(N-r)+'</span>';
+    if(r===N-1)d.innerHTML+='<span class="coord f">'+'abcdefghij'[c]+'</span>';
     if(b[i]){const p=document.createElement('div');
       p.className='piece '+(side(b[i])===1?'white':'black');
       p.textContent=king(b[i])?'👑':'';d.appendChild(p);}
-    d.onclick=()=>tap(i);el.appendChild(d);
+    (function(idx){d.onclick=function(){tap(idx);};})(i);
+    el.appendChild(d);
   }
   const nw=b.filter(v=>side(v)===1).length,nb=b.filter(v=>side(v)===2).length;
-  $('capWhite').textContent='⚫'.repeat(total-nb);
-  $('capBlack').textContent='⚪'.repeat(total-nw);
+  $('capWhite').textContent='⚫'.repeat(Math.max(0,total-nb));
+  $('capBlack').textContent='⚪'.repeat(Math.max(0,total-nw));
   $('pWhite').classList.toggle('turn',turn===1&&!over);
   $('pBlack').classList.toggle('turn',turn===2&&!over);
   $('clockWhite').textContent=fmt(timeW);$('clockBlack').textContent=fmt(timeB);
@@ -236,14 +275,15 @@ function draw(){
 function tap(i){
   if(over||turn!==1)return;
   const moves=allMoves(1);
-  if(sel>=0&&hints.includes(i)){
+  if(!moves.length)return;
+  if(sel>=0&&hints.indexOf(i)>=0){
     const m=moves.find(x=>x.path[0]===sel&&x.path[1]===i);
     if(m)return doMove(m);
   }
   if(side(b[i])===1){
     const mine=moves.filter(x=>x.path[0]===i);
     if(mine.length){sel=i;hints=[...new Set(mine.map(x=>x.path[1]))];}
-    else{sel=-1;hints=[];$('status').textContent=moves[0].caps.length?'Tosh yeyish shart! ⚠️':'Bu tosh yurolmaydi';}
+    else{sel=-1;hints=[];$('status').textContent=moves[0].caps.length?'Taş yemek zorundasın! ⚠️':'Bu taş hareket edemez';}
   }else{sel=-1;hints=[];}
   draw();
 }
@@ -252,14 +292,14 @@ function doMove(m){
   for(let k=1;k<m.path.length;k++){
     let v=b[cur];b[cur]=0;
     if(m.caps[k-1]!==undefined)b[m.caps[k-1]]=0;
-    if(v===1&&m.path[k]<8)v=3;if(v===2&&m.path[k]>55)v=4;
+    if(k===m.path.length-1||mode!=='intl')v=promote(v,m.path[k]);
     b[m.path[k]]=v;cur=m.path[k];
   }
   sel=-1;hints=[];
   const ate=m.caps.length,promoted=king(b[cur]);
   turn=3-turn;
   if(checkEnd())return draw();
-  $('status').textContent=turn===2?(ate>1?'Zo\'r! '+ate+' ta tosh yeding 🎉':ate?'Tosh yeding! 🎉':promoted?'Damka bo\'lding! 👑':'Kompyuter o\'ylayapti...'):'Sening navbating ⚪';
+  $('status').textContent=turn===2?(ate>1?'Harika! '+ate+' taş yedin 🎉':ate?'Taş yedin! 🎉':promoted?'Dama oldun! 👑':'Bilgisayar düşünüyor...'):'Senin sıran ⚪';
   draw();
   if(turn===2)setTimeout(ai,650);
 }
@@ -270,18 +310,19 @@ function ai(){
   const best=moves.filter(m=>m.caps.length===moves[0].caps.length);
   doMove(best[Math.floor(Math.random()*best.length)]);
 }
-function resign(){if(!over)finish(false,'Taslim bo\'lding 🏳️');}
+function resign(){if(!over)finish(false,'Teslim oldun 🏳️');}
 function finish(won,text){
+  if(over)return;
   over=true;clearInterval(timer);games++;
-  if(won){wins++;rating+=12;coins+=50;$('status').textContent=text+' Yutding! 🏆 +12 ⭐ +50 🪙';}
-  else{rating=Math.max(100,rating-10);$('status').textContent=text+' Yutqazding 😔 -10 ⭐';}
+  if(won){wins++;rating+=12;coins+=50;$('status').textContent=text+' Kazandın! 🏆 +12 ⭐ +50 🪙';}
+  else{rating=Math.max(100,rating-10);$('status').textContent=text+' Kaybettin 😔 -10 ⭐';}
   save();draw();
 }
 function checkEnd(){
   const w=b.some(v=>side(v)===1),bl=b.some(v=>side(v)===2);
   if(!bl){finish(true,'');return true;}
   if(!w){finish(false,'');return true;}
-  if(!allMoves(turn).length){finish(turn===2,'Yurish qolmadi.');return true;}
+  if(!allMoves(turn).length){finish(turn===2,'Hamle kalmadı.');return true;}
   return false;
 }
 </script>
