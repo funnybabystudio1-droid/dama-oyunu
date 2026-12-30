@@ -1,416 +1,286 @@
 <!DOCTYPE html>
-<html lang="uz">
-<head>
-<meta charset="UTF-8">
+<html lang="tr"><head><meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<meta name="theme-color" content="#2b1608">
-<title>Dama Oyunu</title>
-<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<title>Dama Oyunu</title><script src="https://telegram.org/js/telegram-web-app.js"></script>
 <style>
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
 body{font-family:Arial,sans-serif;background:#2b1608;color:#fff;min-height:100vh}
-.wrap{max-width:480px;margin:auto;padding:14px}
-h1{text-align:center;color:#f5c542;margin:10px 0 18px}
-.btn{display:block;width:100%;padding:14px;margin:9px 0;border:0;border-radius:13px;background:#f5c542;color:#2b1608;font-size:17px;font-weight:bold;cursor:pointer}
+.wrap{max-width:460px;margin:auto;padding:14px}
+h1{text-align:center;color:#f5c542;margin:10px 0}
+.btn{display:block;width:100%;padding:16px;margin:10px 0;border:0;border-radius:14px;background:#f5c542;color:#2b1608;font-size:18px;font-weight:bold}
 .btn2{background:#5a3418;color:#fff}
 .card{background:#3d2010;border-radius:14px;padding:14px;margin:10px 0}
-#board{display:grid;grid-template-columns:repeat(8,1fr);border:5px solid #5a3418;border-radius:8px;overflow:hidden;touch-action:manipulation}
-.sq{aspect-ratio:1;display:flex;align-items:center;justify-content:center;position:relative;min-width:0}
+#board{display:grid;grid-template-columns:repeat(8,1fr);border:6px solid #5a3418;border-radius:8px;overflow:hidden}
+.sq{aspect-ratio:1;display:flex;align-items:center;justify-content:center;position:relative}
 .light{background:#f0d9b5}.dark{background:#b58863}
-.pc{width:80%;height:80%;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:clamp(14px,5vw,23px);font-weight:bold;box-shadow:0 2px 4px #0008;z-index:1}
-.w{background:#fff;color:#a87900;border:3px solid #ccc}.b{background:#222;color:#f5c542;border:3px solid #000}
+.pc{width:82%;height:82%;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:22px;font-weight:bold}
+.w{background:#fff;color:#b8860b;border:3px solid #ccc}.b{background:#222;color:#f5c542;border:3px solid #000}
 .sel{outline:4px solid #2ecc71;outline-offset:-4px}
-.dot:after{content:"";width:25%;height:25%;border-radius:50%;background:#2ecc71;position:absolute;opacity:.85}
-#status{text-align:center;font-size:17px;margin:12px 0;color:#f5c542;min-height:24px}
-.row{display:flex;gap:7px;flex-wrap:wrap}.row button{flex:1;min-width:90px;font-size:14px;padding:12px 6px}
+.dot:after{content:"";width:26%;height:26%;border-radius:50%;background:#2ecc71;position:absolute}
+#status{text-align:center;font-size:18px;margin:12px 0;color:#f5c542;min-height:24px}
+.row{display:flex;gap:8px}.row button{flex:1}
 input{width:100%;padding:14px;border-radius:12px;border:0;font-size:18px;text-align:center;text-transform:uppercase}
-.hide{display:none!important}
-.small{font-size:13px;color:#e8c9a5;line-height:1.5}
-</style>
-</head>
-<body>
-<div class="wrap">
- <div id="menu">
-  <h1>🏆 DAMA OYUNU</h1>
-  <div class="card" id="prof"></div>
-  <button class="btn" onclick="showModes(0)">🤖 Kompyuterga qarshi</button>
-  <button class="btn" onclick="showModes(1)">👥 Do‘st bilan o‘yna</button>
-  <div class="card"><b>Xona kodi bilan kirish</b><br><br>
-   <input id="joinCode" maxlength="5" placeholder="XONA KODI">
-   <button class="btn btn2" onclick="joinRoom(document.getElementById('joinCode').value)">Kirish</button>
-   <div class="small">Do‘sting yuborgan 5 belgili kodni kiriting.</div>
-  </div>
- </div>
+.hide{display:none}
+</style></head><body><div class="wrap">
+<div id="menu">
+<h1>🏆 DAMA OYUNU</h1>
+<div class="card" id="prof"></div>
+<button class="btn" onclick="showModes(0)">🤖 Bilgisayara Karşı</button>
+<button class="btn" onclick="showModes(1)">👥 Arkadaşla Oyna</button>
+<div class="card"><b>Kodla Katıl</b><br><br>
+<input id="joinCode" placeholder="XONA KODI">
+<button class="btn btn2" onclick="joinRoom(document.getElementById('joinCode').value)">Katıl</button></div>
+</div>
 
- <div id="modes" class="hide">
-  <h1>O‘yin turini tanlang</h1>
-  <button class="btn" onclick="pick('asya')">Osiyo damasi</button>
-  <button class="btn" onclick="pick('rus')">Rus damasi</button>
-  <button class="btn" onclick="pick('turk')">Turk damasi</button>
-  <button class="btn btn2" onclick="goHome()">⬅️ Orqaga</button>
- </div>
+<div id="modes" class="hide">
+<h1>Oyun Türü</h1>
+<button class="btn" onclick="pick('asya')">Asya Daması</button>
+<button class="btn" onclick="pick('rus')">Rus Daması</button>
+<button class="btn" onclick="pick('turk')">Türk Daması</button>
+<button class="btn btn2" onclick="goHome()">Geri</button>
+</div>
 
- <div id="game" class="hide">
-  <div id="status"></div>
-  <div id="board"></div>
-  <div class="row">
-   <button class="btn btn2" onclick="shareRoom()" id="shareBtn">📤 Taklif</button>
-   <button class="btn btn2" onclick="resign()">🏳️ Taslim</button>
-   <button class="btn btn2" onclick="goHome()">🏠 Menyu</button>
-  </div>
- </div>
+<div id="game" class="hide">
+<div id="status"></div>
+<div id="board"></div>
+<div class="row">
+<button class="btn btn2" onclick="shareRoom()" id="shareBtn">📤 Davet Gönder</button>
+<button class="btn btn2" onclick="resign()">🏳️ Pes Et</button>
+<button class="btn btn2" onclick="goHome()">🏠 Menü</button>
+</div></div>
 </div>
 
 <script>
-"use strict";
-
-/* Firebase Realtime Database manzili. O‘zingizning bazangiz bo‘lsa, shu manzilni almashtiring. */
 const DB="https://dama-oyunu-33845-default-rtdb.firebaseio.com/";
-const tg=window.Telegram&&window.Telegram.WebApp;
-if(tg){tg.ready();tg.expand();}
+const tg=window.Telegram&&Telegram.WebApp; if(tg){tg.ready();tg.expand();}
+let myName=(tg&&tg.initDataUnsafe&&tg.initDataUnsafe.user&&tg.initDataUnsafe.user.first_name)||"Oyuncu";
+let coins=+localStorage.getItem("coins")||1000;
+let mode="asya",friend=0,b=[],turn=1,sel=null,moves=[];
+let online=0,mySide=1,room="",opp="",pollT=null,lastVer=0,pushing=0,over=0;
+document.getElementById("prof").innerHTML="👤 <b>"+myName+"</b> &nbsp; 🪙 "+coins;
 
-const tgUser=tg&&tg.initDataUnsafe&&tg.initDataUnsafe.user;
-const myName=(tgUser&&tgUser.first_name)||"O‘yinchi";
-const myId=String((tgUser&&tgUser.id)||getLocalPlayerId());
-let coins=Math.max(0,Number(localStorage.getItem("dama_coins"))||1000);
-let mode="asya",friend=0,board=[],turn=1,selected=null,legalMoves=[];
-let online=false,mySide=1,room="",opponent="",pollTimer=null,lastVersion=0;
-let gameOver=false,aiTimer=null,requestBusy=false;
-
-function getLocalPlayerId(){
- let id=localStorage.getItem("dama_player_id");
- if(!id){id="web_"+Math.random().toString(36).slice(2)+Date.now().toString(36);localStorage.setItem("dama_player_id",id);}
- return id;
-}
-function updateProfile(){
- document.getElementById("prof").innerHTML="👤 <b>"+escapeHtml(myName)+"</b> &nbsp; 🪙 "+coins;
-}
-function escapeHtml(s){return String(s).replace(/[&<>"']/g,ch=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]));}
-updateProfile();
-
-function show(id){
- ["menu","modes","game"].forEach(x=>document.getElementById(x).classList.toggle("hide",x!==id));
-}
+function show(id){["menu","modes","game"].forEach(x=>document.getElementById(x).classList.toggle("hide",x!=id));}
 function showModes(f){friend=f;show("modes");}
-function stopGameTimers(){
- if(pollTimer){clearInterval(pollTimer);pollTimer=null;}
- if(aiTimer){clearTimeout(aiTimer);aiTimer=null;}
-}
-function goHome(){stopGameTimers();online=false;gameOver=true;show("menu");}
+function goHome(){clearInterval(pollT);online=0;show("menu");}
 function setStatus(t){document.getElementById("status").textContent=t;}
-function newCode(){
- const chars="ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
- let out="";
- for(let i=0;i<5;i++)out+=chars[Math.floor(Math.random()*chars.length)];
- return out;
-}
+
 function makeBoard(m){
- const a=Array(64).fill(0);
- if(m==="turk"){
-  for(let i=8;i<24;i++)a[i]=2;
-  for(let i=40;i<56;i++)a[i]=1;
- }else{
-  for(let r=0;r<3;r++)for(let c=0;c<8;c++)if((r+c)%2)a[r*8+c]=2;
-  for(let r=5;r<8;r++)for(let c=0;c<8;c++)if((r+c)%2)a[r*8+c]=1;
- }
+ let a=Array(64).fill(0);
+ if(m=="turk"){for(let i=8;i<24;i++)a[i]=2;for(let i=40;i<56;i++)a[i]=1;}
+ else{for(let r=0;r<3;r++)for(let c=0;c<8;c++)if((r+c)%2)a[r*8+c]=2;
+      for(let r=5;r<8;r++)for(let c=0;c<8;c++)if((r+c)%2)a[r*8+c]=1;}
  return a;
 }
-function pick(m){mode=m;if(friend)createRoom(m);else startOffline(m);}
-function resetGameState(){
- selected=null;legalMoves=[];gameOver=false;turn=1;opponent="";
-}
-function startOffline(m){
- stopGameTimers();online=false;mySide=1;mode=m;board=makeBoard(m);resetGameState();
- show("game");document.getElementById("shareBtn").style.display="none";
- draw();setStatus("Sizning navbatingiz");
-}
+function pick(m){mode=m; if(friend)createRoom(m); else startOffline(m);}
+function startOffline(m){online=0;mySide=1;b=makeBoard(m);turn=1;sel=null;over=0;show("game");
+ document.getElementById("shareBtn").style.display="none";draw();setStatus("Senin sıran");}
 function startOnline(m,side,code,data){
- stopGameTimers();online=true;mySide=side;room=code;mode=m;resetGameState();
- board=Array.isArray(data.board)?data.board:makeBoard(m);
- turn=Number(data.turn)||1;lastVersion=Number(data.ver)||0;
- opponent=side===1?(data.blackName||""):(data.whiteName||"");
+ online=1;mySide=side;room=code;mode=m;over=0;sel=null;
+ b=data.board;turn=data.turn;lastVer=data.ver||0;
+ opp=side==1?(data.black||""):(data.white||"");
  show("game");document.getElementById("shareBtn").style.display="";
- draw();updateOnlineStatus();pollTimer=setInterval(poll,1200);
+ draw();updStatus();
+ clearInterval(pollT);pollT=setInterval(poll,1500);
 }
-function updateOnlineStatus(){
- if(gameOver)return;
- if(!opponent){setStatus("Xona: "+room+" • Raqib kutilmoqda...");return;}
- setStatus(turn===mySide?"Sizning navbatingiz":"Raqib navbati"+(opponent?" ("+opponent+")":""));
+function updStatus(){
+ if(over)return;
+ if(online&&!opp){setStatus("Kod: "+room+" • Rakip bekleniyor...");return;}
+ setStatus(turn==mySide?"Senin sıran":"Rakibin sırası"+(opp?" ("+opp+")":""));
 }
-async function dbGet(code){
- const response=await fetch(DB+"rooms/"+encodeURIComponent(code)+".json");
- if(!response.ok)throw new Error("Firebase bilan aloqa xatosi");
- return response.json();
-}
+function newCode(){let s="ABCDEFGHJKLMNPQRSTUVWXYZ23456789",c="";for(let i=0;i<5;i++)c+=s[Math.random()*s.length|0];return c;}
 async function createRoom(m){
- try{
-  const code=newCode();
-  const data={mode:m,board:makeBoard(m),turn:1,whiteId:myId,whiteName:myName,
-   blackId:"",blackName:"",ver:Date.now(),by:1,winner:0};
-  const res=await fetch(DB+"rooms/"+code+".json",{method:"PUT",
-   headers:{"Content-Type":"application/json"},body:JSON.stringify(data)});
-  if(!res.ok)throw new Error("Xona yaratilmadi");
-  startOnline(m,1,code,data);
- }catch(e){alert("Xona yaratishda xato. Firebase sozlamalarini tekshiring.");console.error(e);}
+ let code=newCode();
+ let data={mode:m,board:makeBoard(m),turn:1,white:myName,black:"",ver:Date.now(),by:1,winner:0};
+ await fetch(DB+"rooms/"+code+".json",{method:"PUT",body:JSON.stringify(data)});
+ startOnline(m,1,code,data);
 }
-async function joinRoom(rawCode){
- if(requestBusy)return;
- const code=String(rawCode||"").trim().toUpperCase();
- if(!/^[A-HJ-NP-Z2-9]{5}$/.test(code)){alert("5 belgili xona kodini to‘g‘ri kiriting.");return;}
- requestBusy=true;
- try{
-  const data=await dbGet(code);
-  if(!data){alert("Bunday xona topilmadi.");return;}
-  if(!Array.isArray(data.board)||!data.mode){alert("Xona ma’lumotlari noto‘g‘ri.");return;}
-  if(data.whiteId===myId){startOnline(data.mode,1,code,data);return;}
-  if(data.blackId===myId){startOnline(data.mode,2,code,data);return;}
-  if(data.blackId){alert("Bu xona allaqachon to‘la.");return;}
-
-  /* Firebase REST PATCH; ikki kishi bir vaqtda kirsa, oxirgi yozgan g‘olib bo‘lishi mumkin.
-     Ishlab chiqarish uchun Firebase Rules/transaction bilan himoyalash tavsiya etiladi. */
-  const patch={blackId:myId,blackName:myName,ver:Date.now(),by:2};
-  const res=await fetch(DB+"rooms/"+encodeURIComponent(code)+".json",{method:"PATCH",
-   headers:{"Content-Type":"application/json"},body:JSON.stringify(patch)});
-  if(!res.ok)throw new Error("Xonaga qo‘shilib bo‘lmadi");
-  const latest=await dbGet(code);
-  if(latest.blackId!==myId){alert("Xonaga boshqa o‘yinchi oldinroq qo‘shildi.");return;}
-  startOnline(latest.mode,2,code,latest);
- }catch(e){alert("Ulanishda xato. Internet yoki Firebase sozlamasini tekshiring.");console.error(e);}
- finally{requestBusy=false;}
+async function joinRoom(code){
+ code=(code||"").trim().toUpperCase(); if(!code)return;
+ let r=await fetch(DB+"rooms/"+code+".json"); let d=await r.json();
+ if(!d){alert("Oda bulunamadı");return;}
+ if(!d.black&&d.white!=myName){
+   d.black=myName;d.ver=Date.now();d.by=2;
+   await fetch(DB+"rooms/"+code+".json",{method:"PATCH",body:JSON.stringify({black:myName,ver:d.ver,by:2})});
+   startOnline(d.mode,2,code,d);
+ }else if(d.white==myName){startOnline(d.mode,1,code,d);}
+ else{startOnline(d.mode,2,code,d);}
 }
 function shareRoom(){
- if(!room)return;
- const link=location.href.split("?")[0]+"?room="+encodeURIComponent(room);
- const text="Dama o‘ynaymiz! Xona kodi: "+room;
- const url="https://t.me/share/url?url="+encodeURIComponent(link)+"&text="+encodeURIComponent(text);
- if(tg&&tg.openTelegramLink)tg.openTelegramLink(url);else window.open(url,"_blank");
+ let link=location.origin+location.pathname+"?room="+room;
+ let url="https://t.me/share/url?url="+encodeURIComponent(link)+"&text="+encodeURIComponent("Dama oynayalım! Kod: "+room);
+ if(tg&&tg.openTelegramLink)tg.openTelegramLink(url); else window.open(url);
 }
-async function push(extra={}){
- if(!online||!room)return;
- const ver=Date.now();
- lastVersion=ver;
- const payload=Object.assign({board,turn,ver,by:mySide},extra);
- try{
-  const res=await fetch(DB+"rooms/"+encodeURIComponent(room)+".json",{method:"PATCH",
-   headers:{"Content-Type":"application/json"},body:JSON.stringify(payload)});
-  if(!res.ok)throw new Error("Yurish yuborilmadi");
- }catch(e){console.error(e);setStatus("Internet xatosi: yurish yuborilmadi.");}
+async function push(extra){
+ pushing=1;lastVer=Date.now();
+ let data=Object.assign({board:b,turn:turn,ver:lastVer,by:mySide},extra||{});
+ try{await fetch(DB+"rooms/"+room+".json",{method:"PATCH",body:JSON.stringify(data)});}catch(e){}
+ pushing=0;
 }
 async function poll(){
- if(!online||gameOver)return;
+ if(!online||pushing||over)return;
  try{
-  const data=await dbGet(room);if(!data)return;
-  if(!opponent){
-   opponent=mySide===1?(data.blackName||""):(data.whiteName||"");
-  }
-  const ver=Number(data.ver)||0;
-  if(data.by!==mySide&&ver>lastVersion){
-   lastVersion=ver;
-   if(Array.isArray(data.board))board=data.board;
-   turn=Number(data.turn)||turn;
-   selected=null;legalMoves=[];draw();
-   if(data.winner){finish(Number(data.winner));return;}
-  }
-  updateOnlineStatus();
- }catch(e){console.error(e);}
+  let r=await fetch(DB+"rooms/"+room+".json");let d=await r.json();if(!d)return;
+  if(!opp&&d.black){opp=mySide==1?d.black:d.white;updStatus();}
+  if(d.by==mySide)return;
+  if((d.ver||0)<=lastVer)return;
+  lastVer=d.ver;b=d.board;turn=d.turn;sel=null;draw();
+  if(d.winner){finish(d.winner);return;}
+  updStatus();
+ }catch(e){}
 }
 
-/* Dama qoidalari */
+/* --- kurallar --- */
+function dirs(p,king){
+ if(mode=="turk")return king?[[0,1],[0,-1],[1,0],[-1,0]]:(p==1?[[-1,0],[0,1],[0,-1]]:[[1,0],[0,1],[0,-1]]);
+ if(king)return[[1,1],[1,-1],[-1,1],[-1,-1]];
+ return p==1?[[-1,1],[-1,-1]]:[[1,1],[1,-1]];
+}
+function capDirs(p,king){
+ if(mode=="turk")return[[0,1],[0,-1],[1,0],[-1,0]];
+ if(mode=="rus"||king)return[[1,1],[1,-1],[-1,1],[-1,-1]];
+ return p==1?[[-1,1],[-1,-1]]:[[1,1],[1,-1]];
+}
 function inside(r,c){return r>=0&&r<8&&c>=0&&c<8;}
-function isMine(piece,side){return piece!==0&&piece%2===side%2;}
-function isEnemy(piece,side){return piece!==0&&piece%2!==side%2;}
-function directions(piece,side){
- const king=piece>2;
- if(mode==="turk"){
-  return king?[[0,1],[0,-1],[1,0],[-1,0]]:
-   (side===1?[[-1,0],[0,1],[0,-1]]:[[1,0],[0,1],[0,-1]]);
- }
- if(king)return [[1,1],[1,-1],[-1,1],[-1,-1]];
- return side===1?[[-1,1],[-1,-1]]:[[1,1],[1,-1]];
-}
-function captureDirections(piece,side){
- if(mode==="turk")return [[0,1],[0,-1],[1,0],[-1,0]];
- if(mode==="rus"||piece>2)return [[1,1],[1,-1],[-1,1],[-1,-1]];
- return side===1?[[-1,1],[-1,-1]]:[[1,1],[1,-1]];
-}
-function capturesFrom(a,index,side){
- const r=index>>3,c=index%8,piece=a[index],king=piece>2,result=[];
- for(const [dr,dc] of captureDirections(piece,side)){
-  if(mode!=="asya"&&king){
+function capsFrom(a,i,p){
+ let r=i/8|0,c=i%8,king=a[i]>2,res=[];
+ for(let[dr,dc]of capDirs(p,king)){
+  if(mode!="asya"&&king){
    let rr=r+dr,cc=c+dc,enemy=-1;
    while(inside(rr,cc)){
-    const j=rr*8+cc;
-    if(a[j]===0){if(enemy>=0)result.push({from:index,to:j,cap:enemy});}
-    else if(isEnemy(a[j],side)&&enemy<0)enemy=j;
+    let j=rr*8+cc;
+    if(!a[j]){if(enemy>=0)res.push({from:i,to:j,cap:enemy});}
+    else if(a[j]%2!=p%2&&enemy<0){enemy=j;}
     else break;
     rr+=dr;cc+=dc;
    }
   }else{
-   const r1=r+dr,c1=c+dc,r2=r+2*dr,c2=c+2*dc;
-   if(inside(r1,c1)&&inside(r2,c2)&&isEnemy(a[r1*8+c1],side)&&a[r2*8+c2]===0)
-    result.push({from:index,to:r2*8+c2,cap:r1*8+c1});
+   let r1=r+dr,c1=c+dc,r2=r+2*dr,c2=c+2*dc;
+   if(inside(r2,c2)&&a[r1*8+c1]&&a[r1*8+c1]%2!=p%2&&!a[r2*8+c2])
+    res.push({from:i,to:r2*8+c2,cap:r1*8+c1});
   }
  }
- return result;
+ return res;
 }
-function normalMovesFrom(a,index,side){
- const r=index>>3,c=index%8,piece=a[index],king=piece>2,result=[];
- for(const [dr,dc] of directions(piece,side)){
+function movesFrom(a,i,p){
+ let r=i/8|0,c=i%8,king=a[i]>2,res=[];
+ for(let[dr,dc]of dirs(p,king)){
   let rr=r+dr,cc=c+dc;
-  while(inside(rr,cc)&&a[rr*8+cc]===0){
-   result.push({from:index,to:rr*8+cc,cap:-1});
-   if(mode==="asya"||!king)break;
+  while(inside(rr,cc)&&!a[rr*8+cc]){
+   res.push({from:i,to:rr*8+cc,cap:-1});
+   if(mode=="asya"||!king)break;
    rr+=dr;cc+=dc;
   }
  }
- return result;
+ return res;
 }
-function allMoves(a,side){
- const captures=[],normal=[];
- for(let i=0;i<64;i++)if(isMine(a[i],side)){
-  captures.push(...capturesFrom(a,i,side));
-  normal.push(...normalMovesFrom(a,i,side));
- }
- return captures.length?captures:normal;
+function allMoves(a,p){
+ let caps=[],norm=[];
+ for(let i=0;i<64;i++)if(a[i]&&a[i]%2==p%2){caps.push(...capsFrom(a,i,p));norm.push(...movesFrom(a,i,p));}
+ return caps.length?caps:norm;
 }
-function applyMove(a,m){
- const next=a.slice(),piece=next[m.from];
- next[m.to]=piece;next[m.from]=0;
- if(m.cap>=0)next[m.cap]=0;
- const row=m.to>>3;
- if(piece===1&&row===0)next[m.to]=3;
- if(piece===2&&row===7)next[m.to]=4;
- return next;
+function apply(a,m){
+ let n=a.slice();n[m.to]=n[m.from];n[m.from]=0;
+ if(m.cap>=0)n[m.cap]=0;
+ let r=m.to/8|0;
+ if(n[m.to]==1&&r==0)n[m.to]=3;
+ if(n[m.to]==2&&r==7)n[m.to]=4;
+ return n;
 }
 function winnerNow(){
- const white=board.some(x=>x===1||x===3);
- const black=board.some(x=>x===2||x===4);
- if(!black)return 1;if(!white)return 2;
- if(allMoves(board,turn).length===0)return turn===1?2:1;
+ let w=b.some(x=>x%2==1),bl=b.some(x=>x%2==0&&x);
+ if(!bl)return 1; if(!w)return 2;
+ if(!allMoves(b,turn).length)return turn==1?2:1;
  return 0;
 }
+
+/* --- ekran --- */
 function draw(){
- const el=document.getElementById("board");el.innerHTML="";
- let order=Array.from({length:64},(_,i)=>i);
- if(online&&mySide===2)order.reverse();
- for(const i of order){
-  const r=i>>3,c=i%8,sq=document.createElement("div");
-  sq.className="sq "+(((r+c)%2)?"dark":"light");
-  if(selected===i)sq.classList.add("sel");
-  if(legalMoves.some(m=>m.to===i))sq.classList.add("dot");
-  if(board[i]){
-   const piece=document.createElement("div");
-   piece.className="pc "+(board[i]%2?"w":"b");
-   piece.textContent=board[i]>2?"♛":"●";
-   sq.appendChild(piece);
-  }
-  sq.addEventListener("click",()=>tap(i));
-  el.appendChild(sq);
+ let el=document.getElementById("board");el.innerHTML="";
+ let order=[...Array(64).keys()]; if(online&&mySide==2)order.reverse();
+ for(let i of order){
+  let r=i/8|0,c=i%8,d=document.createElement("div");
+  d.className="sq "+(((r+c)%2)?"dark":"light");
+  if(sel==i)d.className+=" sel";
+  if(moves.some(m=>m.to==i))d.className+=" dot";
+  if(b[i]){let p=document.createElement("div");
+   p.className="pc "+(b[i]%2?"w":"b");p.textContent=b[i]>2?"♛":"●";d.appendChild(p);}
+  d.onclick=()=>tap(i);el.appendChild(d);
  }
 }
 function tap(i){
- if(gameOver||turn!==mySide)return;
- const move=legalMoves.find(m=>m.to===i);
- if(selected!==null&&move){doMove(move);return;}
- if(isMine(board[i],mySide)){
-  const all=allMoves(board,mySide);
-  selected=i;legalMoves=all.filter(m=>m.from===i);draw();
+ if(over||turn!=mySide)return;
+ let m=moves.find(x=>x.to==i);
+ if(sel!=null&&m){doMove(m);return;}
+ if(b[i]&&b[i]%2==mySide%2){
+  let all=allMoves(b,mySide);
+  sel=i;moves=all.filter(x=>x.from==i);draw();
  }
 }
-async function doMove(move){
- board=applyMove(board,move);selected=null;legalMoves=[];
- const more=move.cap>=0?capturesFrom(board,move.to,mySide):[];
- if(more.length){
-  selected=move.to;legalMoves=more;draw();
-  setStatus("Yana urish mumkin — shu donani davom ettiring.");
-  if(online)await push();
-  return;
- }
- turn=mySide===1?2:1;draw();
- const win=winnerNow();
- if(online){
-  await push({winner:win});
-  if(win)finish(win);else updateOnlineStatus();
- }else{
-  if(win){finish(win);return;}
-  setStatus("Kompyuter o‘ylayapti...");
-  aiTimer=setTimeout(aiMove,350);
+function doMove(m){
+ b=apply(b,m);sel=null;moves=[];
+ let again=m.cap>=0&&capsFrom(b,m.to,mySide).length;
+ if(again){sel=m.to;moves=capsFrom(b,m.to,mySide);draw();
+   if(online)push(); setStatus("Devam et, yine ye!");return;}
+ turn=mySide==1?2:1;draw();
+ let win=winnerNow();
+ if(online){push({winner:win});if(win)finish(win);else updStatus();}
+ else{
+   if(win){finish(win);return;}
+   setStatus("Bilgisayar düşünüyor...");
+   setTimeout(aiMove,350);
  }
 }
-function finish(winner){
- if(gameOver)return;
- gameOver=true;stopGameTimers();
- if(winner===mySide){
-  coins+=200;localStorage.setItem("dama_coins",String(coins));
-  setStatus("🎉 G‘alaba! +200 🪙");
- }else setStatus("😔 O‘yin tugadi. Siz yutqazdingiz.");
- updateProfile();
+function finish(win){
+ over=1;clearInterval(pollT);
+ if(win==mySide){coins+=200;localStorage.setItem("coins",coins);setStatus("🎉 Kazandın! +200 🪙");}
+ else setStatus("😔 Kaybettin");
+ document.getElementById("prof").innerHTML="👤 <b>"+myName+"</b> &nbsp; 🪙 "+coins;
 }
-async function resign(){
- if(gameOver)return;
- const winner=mySide===1?2:1;
- if(online)await push({winner});
- finish(winner);
+function resign(){
+ if(over)return;
+ let win=mySide==1?2:1;
+ if(online)push({winner:win});
+ finish(win);
 }
 
-/* Kompyuter raqib — oddiy minimax */
-function evaluate(a){
- let score=0;
- for(const x of a){if(x===1)score+=10;if(x===3)score+=30;if(x===2)score-=10;if(x===4)score-=30;}
- return score;
-}
-function minimax(a,side,depth){
- const list=allMoves(a,side);
- if(!list.length)return side===1?-10000:10000;
- if(depth<=0)return evaluate(a);
- let best=side===2?Infinity:-Infinity;
- for(const m of list){
-  const next=applyMove(a,m);
-  const value=(m.cap>=0&&capturesFrom(next,m.to,side).length)
-   ?minimaxChain(next,side,m.to,depth-1)
-   :minimax(next,side===1?2:1,depth-1);
-  best=side===2?Math.min(best,value):Math.max(best,value);
+/* --- bilgisayar --- */
+function score(a){let s=0;for(let x of a){if(x==1)s+=10;if(x==3)s+=30;if(x==2)s-=10;if(x==4)s-=30;}return s;}
+function minimax(a,p,depth){
+ let ms=allMoves(a,p);
+ if(!ms.length||depth==0)return score(a);
+ let best=p==2?1e9:-1e9;
+ for(let m of ms){
+  let n=apply(a,m),v;
+  if(m.cap>=0&&capsFrom(n,m.to,p).length)v=minimaxChain(n,p,m.to,depth-1);
+  else v=minimax(n,p==1?2:1,depth-1);
+  best=p==2?Math.min(best,v):Math.max(best,v);
  }
  return best;
 }
-function minimaxChain(a,side,pos,depth){
- const list=capturesFrom(a,pos,side);
- if(!list.length||depth<=0)return minimax(a,side===1?2:1,depth);
- let best=side===2?Infinity:-Infinity;
- for(const m of list){
-  const next=applyMove(a,m);
-  const value=capturesFrom(next,m.to,side).length
-   ?minimaxChain(next,side,m.to,depth-1)
-   :minimax(next,side===1?2:1,depth-1);
-  best=side===2?Math.min(best,value):Math.max(best,value);
- }
+function minimaxChain(a,p,pos,depth){
+ let ms=capsFrom(a,pos,p);if(!ms.length||depth==0)return minimax(a,p==1?2:1,depth);
+ let best=p==2?1e9:-1e9;
+ for(let m of ms){let n=apply(a,m);
+  let v=capsFrom(n,m.to,p).length?minimaxChain(n,p,m.to,depth-1):minimax(n,p==1?2:1,depth-1);
+  best=p==2?Math.min(best,v):Math.max(best,v);}
  return best;
 }
 function aiMove(){
- if(gameOver||online||turn!==2)return;
- const list=allMoves(board,2);
- if(!list.length){finish(1);return;}
- let best=Infinity,chosen=list[0];
- for(const m of list){
-  const next=applyMove(board,m);
-  let value=(m.cap>=0&&capturesFrom(next,m.to,2).length)
-   ?minimaxChain(next,2,m.to,3):minimax(next,1,3);
-  value+=Math.random()*0.2;
-  if(value<best){best=value;chosen=m;}
- }
- board=applyMove(board,chosen);
- while(chosen.cap>=0&&capturesFrom(board,chosen.to,2).length){
-  chosen=capturesFrom(board,chosen.to,2)[0];
-  board=applyMove(board,chosen);
+ let ms=allMoves(b,2);if(!ms.length){finish(1);return;}
+ let best=1e9,pickM=ms[0];
+ for(let m of ms){let n=apply(b,m);
+  let v=(m.cap>=0&&capsFrom(n,m.to,2).length)?minimaxChain(n,2,m.to,2):minimax(n,1,2);
+  v+=Math.random()*2;
+  if(v<best){best=v;pickM=m;}}
+ b=apply(b,pickM);
+ while(pickM.cap>=0&&capsFrom(b,pickM.to,2).length){
+  pickM=capsFrom(b,pickM.to,2)[0];b=apply(b,pickM);
  }
  turn=1;draw();
- const win=winnerNow();
- if(win)finish(win);else setStatus("Sizning navbatingiz");
+ let win=winnerNow();
+ if(win)finish(win);else setStatus("Senin sıran");
 }
 
-/* Telegram taklif havolasi orqali avtomatik xona ochish */
-const inviteCode=new URLSearchParams(location.search).get("room");
-if(inviteCode){document.getElementById("joinCode").value=inviteCode.toUpperCase();joinRoom(inviteCode);}
-</script>
-</body>
-</html>
+let q=new URLSearchParams(location.search).get("room");
+if(q)joinRoom(q);
+</script></body></html>
